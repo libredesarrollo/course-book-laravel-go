@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Laravel for Rust vs Laravel PHP — leer un controlador</title>
+        <style>
+            :root {
+                --ink: #1b1b18;
+                --muted: #706f6c;
+                --line: #e4e2df;
+                --bg: #faf9f7;
+                --card: #ffffff;
+                --accent: #f53003;
+                --php: #777bb4;
+                --rust: #b7410e;
+                --ok: #0f7b4f;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+                line-height: 1.65;
+                font-size: 16px;
+            }
+
+            .wrap {
+                max-width: 980px;
+                margin: 0 auto;
+                padding: 56px 24px 96px;
+            }
+
+            header.title {
+                margin-bottom: 40px;
+            }
+
+            header.title p.kicker {
+                margin: 0 0 10px;
+                font-size: 12px;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--accent);
+                font-weight: 600;
+            }
+
+            h1 {
+                margin: 0 0 12px;
+                font-size: 34px;
+                line-height: 1.2;
+                letter-spacing: -0.02em;
+            }
+
+            header.title p.lead {
+                margin: 0;
+                color: var(--muted);
+                max-width: 70ch;
+            }
+
+            nav.toc {
+                margin: 32px 0 48px;
+                padding: 20px 24px;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+            }
+
+            nav.toc strong {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 13px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--muted);
+            }
+
+            nav.toc ol {
+                margin: 0;
+                padding-left: 20px;
+                columns: 2;
+                column-gap: 32px;
+            }
+            nav.toc li {
+                margin: 2px 0;
+            }
+            nav.toc a {
+                color: var(--ink);
+                text-decoration: none;
+                border-bottom: 1px solid transparent;
+            }
+            nav.toc a:hover {
+                border-color: var(--accent);
+            }
+
+            section {
+                margin: 0 0 44px;
+                scroll-margin-top: 24px;
+            }
+
+            h2 {
+                margin: 0 0 6px;
+                font-size: 23px;
+                letter-spacing: -0.01em;
+            }
+
+            h2 .num {
+                display: inline-block;
+                min-width: 1.6em;
+                color: var(--accent);
+                font-variant-numeric: tabular-nums;
+            }
+
+            h3 {
+                margin: 24px 0 8px;
+                font-size: 17px;
+            }
+
+            p {
+                margin: 0 0 14px;
+            }
+            ul,
+            ol {
+                margin: 0 0 14px;
+                padding-left: 22px;
+            }
+            li {
+                margin: 5px 0;
+            }
+
+            code {
+                font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+                font-size: 0.9em;
+                background: #f0eeeb;
+                border: 1px solid var(--line);
+                border-radius: 4px;
+                padding: 1px 5px;
+                white-space: nowrap;
+            }
+
+            pre {
+                margin: 0;
+                padding: 16px 18px;
+                overflow-x: auto;
+                background: #1b1b18;
+                color: #f1efec;
+                border-radius: 8px;
+                font-size: 13.5px;
+                line-height: 1.6;
+            }
+
+            pre code {
+                background: none;
+                border: 0;
+                padding: 0;
+                color: inherit;
+                white-space: pre;
+                font-size: inherit;
+            }
+
+            pre .c {
+                color: #9c9a95;
+            } /* comentario */
+            pre .k {
+                color: #ff9d7a;
+            } /* palabra clave */
+            pre .s {
+                color: #b8e0a0;
+            } /* string */
+            pre .t {
+                color: #8fd0ff;
+            } /* tipo */
+            pre .a {
+                color: #ffd479;
+            } /* atributo/macro */
+            pre .n {
+                color: #e7c6ff;
+            } /* número / nombre especial */
+
+            .compare {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+                margin: 16px 0 20px;
+            }
+
+            @media (max-width: 780px) {
+                .compare {
+                    grid-template-columns: 1fr;
+                }
+                nav.toc ol {
+                    columns: 1;
+                }
+            }
+
+            .compare > div {
+                min-width: 0;
+            }
+
+            .compare .label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 6px;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .label.php {
+                color: var(--php);
+            }
+            .label.rust {
+                color: var(--rust);
+            }
+
+            .label::before {
+                content: '';
+                width: 8px;
+                height: 8px;
+                border-radius: 999px;
+                background: currentColor;
+            }
+
+            .note {
+                margin: 16px 0;
+                padding: 14px 18px;
+                background: #fff7f3;
+                border: 1px solid #f6d3c4;
+                border-left: 4px solid var(--accent);
+                border-radius: 6px;
+            }
+
+            .note strong {
+                color: var(--accent);
+            }
+
+            .ok {
+                margin: 16px 0;
+                padding: 14px 18px;
+                background: #f1faf4;
+                border: 1px solid #cdebd8;
+                border-left: 4px solid var(--ok);
+                border-radius: 6px;
+            }
+
+            .ok strong {
+                color: var(--ok);
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 14px 0 22px;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                overflow: hidden;
+                font-size: 14.5px;
+            }
+
+            th,
+            td {
+                text-align: left;
+                padding: 10px 14px;
+                border-bottom: 1px solid var(--line);
+                vertical-align: top;
+            }
+
+            th {
+                background: #f4f2ef;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: var(--muted);
+            }
+            tr:last-child td {
+                border-bottom: 0;
+            }
+            td code {
+                white-space: nowrap;
+            }
+
+            .file {
+                margin: 0 0 10px;
+                font-family: ui-monospace, monospace;
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+
+            footer {
+                margin-top: 56px;
+                padding-top: 20px;
+                border-top: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 13.5px;
+            }
+
+            @media print {
+                body {
+                    background: #fff;
+                }
+                nav.toc {
+                    display: none;
+                }
+                pre {
+                    border: 1px solid #ddd;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header class="title">
+                <p class="kicker">Laravel for Rust · guía corta</p>
+                <h1>Leer un controlador de Rust viniendo de Laravel PHP</h1>
+                <p class="lead">
+                    Usamos como ejemplo <code>src/http/handlers/categories.rs</code> y, para la autenticación,
+                    <code>src/http/handlers/auth.rs</code>. La idea de fondo no cambia: rutas, acciones CRUD, validación
+                    y páginas Inertia. Lo que cambia es cómo el lenguaje expresa <em>esas</em> ideas.
+                </p>
+            </header>
+
+            <nav class="toc">
+                <strong>Contenido</strong>
+                <ol>
+                    <li><a href="#async">async y await</a></li>
+                    <li><a href="#ok">La función de Ok y Result</a></li>
+                    <li><a href="#retorno">Cómo se retorna al final</a></li>
+                    <li><a href="#validacion">Validación en el mismo archivo</a></li>
+                    <li><a href="#argumentos">Argumentos = inyección + 404</a></li>
+                    <li><a href="#auth">Login, registro y sesión</a></li>
+                    <li><a href="#roles">Roles y autorización</a></li>
+                    <li><a href="#macros">Macros: create!, update!, redirect!</a></li>
+                    <li><a href="#tabla">Tabla de equivalencias</a></li>
+                    <li><a href="#errores">Errores típicos</a></li>
+                </ol>
+            </nav>
+
+            <section id="async">
+                <h2><span class="num">1</span> <code>async fn</code> y <code>.await</code></h2>
+
+                <p>
+                    En PHP una petición es síncrona: llamas a la base de datos y el hilo espera. En Rust el handler se
+                    declara <code>async</code> y las operaciones que esperan (base de datos, disco, red) devuelven un
+                    <em>future</em>: una promesa de un valor futuro.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> index()
+{
+    $categories = Category::orderBy(<span class="s">'title'</span>)->get();
+
+    <span class="k">return</span> Inertia::render(<span class="s">'Categories/Index'</span>, [
+        <span class="s">'categories'</span> => $categories,
+    ]);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code><span class="k">pub async fn</span> <span class="n">index</span>() -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Page</span>&gt; {
+    <span class="k">let</span> categories = <span class="t">Category</span>::query()
+        .order_by(<span class="t">Category</span>::title.asc())
+        .get()
+        .<span class="a">await</span>?;
+
+    <span class="t">Ok</span>(inertia::render(<span class="s">"Categories/Index"</span>, <span class="a">props!</span> { categories }))
+}</code></pre>
+                    </div>
+                </div>
+
+                <h3>Las tres reglas prácticas</h3>
+                <ul>
+                    <li>
+                        <strong>Un future no hace nada hasta que lo esperas.</strong> En PHP <code>->get()</code> ya
+                        ejecuta la consulta; en Rust <code>.get()</code> solo construye la operación. Hace falta
+                        <code>.await</code>.
+                    </li>
+                    <li>
+                        <strong><code>.await?</code> = esperar y, si falló, cortar.</strong> Primero se espera
+                        (<code>await</code>) y luego se propaga el error (<code>?</code>). Es el equivalente a dejar que
+                        una excepción suba sola, pero escrito en la línea.
+                    </li>
+                    <li>
+                        <strong>Si la función es <code>async</code>, quien la llama también.</strong> Por eso todos los
+                        handlers son <code>pub async fn</code>: el framework los espera por ti.
+                    </li>
+                </ul>
+
+                <div class="note">
+                    <strong>Ojo:</strong> olvidar <code>.await</code> no da un error de lógica, da un error de tipos:
+                    <code>categories</code> sería un future y no una lista de categorías. El compilador te avisa antes
+                    de ejecutar la aplicación.
+                </div>
+            </section>
+
+            <section id="ok">
+                <h2><span class="num">2</span> La función de <code>Ok</code> y <code>Result</code></h2>
+
+                <p>
+                    En PHP el éxito es simplemente <code>return $valor</code>; los errores se lanzan con
+                    <code>throw</code> y los captura el framework. En Rust la posibilidad de fallar está escrita en el
+                    tipo de retorno:
+                </p>
+
+                <pre><code><span class="k">pub async fn</span> <span class="n">index</span>() -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Page</span>&gt;</code></pre>
+
+                <p>
+                    Eso se lee: <em>«devuelvo un <code>Page</code> o un error»</em>.
+                    <code>laravel::Result&lt;T&gt;</code> es el alias de <code>Result&lt;T, laravel::Error&gt;</code>. Y
+                    un <code>Result</code> solo tiene dos formas de construirse:
+                </p>
+
+                <ul>
+                    <li><code>Ok(valor)</code> — todo salió bien; aquí está el valor.</li>
+                    <li>
+                        <code>Err(error)</code> — algo falló. Normalmente no lo escribes tú: lo produce <code>?</code>.
+                    </li>
+                </ul>
+
+                <p>
+                    Por eso el handler termina con <code>Ok(...)</code>: no es una función que «imprime» algo, es la
+                    manera de envolver el valor de éxito para que el tipo cuadre.
+                </p>
+
+                <h3>El operador <code>?</code></h3>
+                <p>
+                    Cada <code>?</code> significa: «si esto es un <code>Err</code>, devuélvelo como error del handler
+                    ahora mismo». Es un <code>throw</code> implícito, pero visible y con el tipo comprobado.
+                </p>
+
+                <pre><code><span class="k">pub async fn</span> <span class="n">store</span>(<span class="t">Valid</span>(form): <span class="t">Valid</span>&lt;<span class="t">StoreCategory</span>&gt;) -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Redirect</span>&gt; {
+    <span class="k">let</span> category = <span class="a">create!</span>(<span class="t">Category</span> { ..form }).<span class="a">await</span>?;   <span class="c">// si falla la INSERT, se corta aquí</span>
+
+    inertia::flash(<span class="s">"success"</span>, <span class="s">"Category created."</span>)?;   <span class="c">// si falla el flash, se corta aquí</span>
+
+    <span class="t">Ok</span>(<span class="a">redirect!</span>(show, &amp;category))                        <span class="c">// éxito</span>
+}</code></pre>
+
+                <h3>¿Cuándo NO hay <code>Result</code>?</h3>
+                <p>
+                    Cuando la función no puede fallar. Por eso <code>create()</code> y <code>show()</code> devuelven
+                    <code>Page</code> a secas:
+                </p>
+
+                <pre><code><span class="c">// No hay base de datos ni nada que pueda fallar: no hace falta Result.</span>
+<span class="k">pub async fn</span> <span class="n">create</span>() -&gt; <span class="t">Page</span> {
+    inertia::render(<span class="s">"Categories/Create"</span>, <span class="a">props!</span> {})
+}
+
+<span class="c">// show recibe la categoría ya resuelta; tampoco puede fallar.</span>
+<span class="k">pub async fn</span> <span class="n">show</span>(category: <span class="t">Category</span>) -&gt; <span class="t">Page</span> {
+    inertia::render(<span class="s">"Categories/Show"</span>, <span class="a">props!</span> { category })
+}</code></pre>
+
+                <div class="ok">
+                    <strong>Resumen:</strong> <code>-> laravel::Result&lt;T&gt;</code> cuando hay <code>?</code> dentro;
+                    <code>-> T</code> cuando siempre devuelve un valor.
+                </div>
+            </section>
+
+            <section id="retorno">
+                <h2><span class="num">3</span> Cómo se retorna al final</h2>
+
+                <p>
+                    Rust devuelve <strong>la última expresión</strong> del bloque, sin <code>return</code> y sin punto y
+                    coma. Un <code>;</code> convierte la expresión en una sentencia y descarta su valor.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">return</span> Inertia::render(<span class="s">'Categories/Show'</span>, [
+    <span class="s">'category'</span> => $category,
+]);</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code>inertia::render(<span class="s">"Categories/Show"</span>, <span class="a">props!</span> { category })
+<span class="c">// sin `return`, sin `;` final</span></code></pre>
+                    </div>
+                </div>
+
+                <p>
+                    <code>return</code> sí existe en Rust, pero se usa para <em>salir antes</em> de tiempo (early
+                    return). En estos handlers casi no lo verás: si algo falla, lo hace <code>?</code>.
+                </p>
+
+                <pre><code><span class="k">pub async fn</span> <span class="n">destroy</span>(category: <span class="t">Category</span>) -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Redirect</span>&gt; {
+    category.delete().<span class="a">await</span>?;
+
+    inertia::flash(<span class="s">"success"</span>, <span class="s">"Category deleted."</span>)?;
+
+    <span class="t">Ok</span>(<span class="a">redirect!</span>(index))   <span class="c">← esta es la salida normal</span>
+}</code></pre>
+
+                <p>Entonces, en una función con <code>Result</code> tienes dos salidas:</p>
+                <ul>
+                    <li>salida de error: la produce cualquier <code>?</code> que encuentre un <code>Err</code>;</li>
+                    <li>salida normal: la última expresión, aquí <code>Ok(redirect!(index))</code>.</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Error clásico:</strong> terminar con <code>Ok(redirect!(index));</code>. Ese
+                    <code>;</code> hace que la función devuelva <code>()</code> y el compilador dirá que esperaba
+                    <code>Result&lt;Redirect&gt;</code> y encontró <code>()</code>.
+                </div>
+            </section>
+
+            <section id="validacion">
+                <h2><span class="num">4</span> Validación en el mismo archivo</h2>
+
+                <p>
+                    En PHP lo normal es un <code>FormRequest</code> aparte o un
+                    <code>$request-&gt;validate([...])</code> dentro del método. En Laravel for Rust la validación es un
+                    <strong>struct con atributos</strong>, declarado en el mismo archivo del handler.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> store(<span class="t">Request</span> $request)
+{
+    $validated = $request-&gt;validate([
+        <span class="s">'title'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'max:255'</span>],
+        <span class="s">'slug'</span>  =&gt; [
+            <span class="s">'required'</span>, <span class="s">'max:255'</span>, <span class="s">'alpha_dash'</span>,
+            <span class="t">Rule</span>::unique(<span class="s">'categories'</span>, <span class="s">'slug'</span>),
+        ],
+    ]);
+
+    $category = <span class="t">Category</span>::create($validated);
+
+    <span class="k">return</span> redirect()-&gt;route(<span class="s">'categories.show'</span>, $category);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code><span class="a">#[laravel::input(fills = Category)]</span>
+<span class="a">#[validate(anyone)]</span>
+<span class="k">pub struct</span> <span class="t">StoreCategory</span> {
+    <span class="a">#[validate(required, max_length(255))]</span>
+    <span class="k">pub</span> title: <span class="t">String</span>,
+    <span class="a">#[transform(lowercase)]</span>
+    <span class="a">#[validate(required, max_length(255), alpha_dash, unique(Category::slug))]</span>
+    <span class="k">pub</span> slug: <span class="t">String</span>,
+}
+
+<span class="k">pub async fn</span> <span class="n">store</span>(<span class="t">Valid</span>(form): <span class="t">Valid</span>&lt;<span class="t">StoreCategory</span>&gt;)
+    -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Redirect</span>&gt;
+{
+    <span class="k">let</span> category = <span class="a">create!</span>(<span class="t">Category</span> { ..form }).<span class="a">await</span>?;
+
+    <span class="t">Ok</span>(<span class="a">redirect!</span>(show, &amp;category))
+}</code></pre>
+                    </div>
+                </div>
+
+                <h3>Qué gana el struct</h3>
+                <ul>
+                    <li>
+                        <strong>Los nombres se comprueban al compilar.</strong> Un typo como
+                        <code>unique(Category::sulg)</code> no llega a ejecutarse.
+                    </li>
+                    <li>
+                        <strong>Los tipos validan de base.</strong> No hace falta la regla <code>string</code>: el campo
+                        ya es <code>String</code>. Un número no entra en un <code>String</code>.
+                    </li>
+                    <li>
+                        <strong><code>fills = Category</code> es una lista blanca.</strong> Solo se escriben los campos
+                        declarados en el struct; si alguien manda <code>is_admin=1</code>, se ignora. Eso sustituye a
+                        <code>$fillable</code> / <code>$request->validated()</code>.
+                    </li>
+                    <li>
+                        <strong><code>#[transform(lowercase)]</code></strong> normaliza <em>antes</em> de validar y
+                        guardar, así que <code>"Hardware"</code> pasa la regla y se guarda como <code>"hardware"</code>.
+                    </li>
+                    <li>
+                        <strong><code>ignore = route("category")</code></strong> es el equivalente a
+                        <code>-&gt;ignore($category)</code>: al editar, la fila actual no cuenta como duplicada.
+                    </li>
+                </ul>
+
+                <h3>Quién puede enviar el formulario</h3>
+                <p>
+                    <code>#[validate(anyone)]</code> no valida datos: autoriza. Es el hueco donde en PHP pondrías
+                    <code>middleware('auth')</code> o un <code>Gate</code>. Con login, se cambiaría por
+                    <code>#[validate(authenticated)]</code>.
+                </p>
+
+                <h3>Cómo llega el formulario al handler</h3>
+                <p>
+                    <code>Valid(form): Valid&lt;StoreCategory&gt;</code> es un argumento que hace tres cosas a la vez:
+                    lee el cuerpo, valida y convierte al struct. Si la validación falla,
+                    <strong>el handler no se ejecuta</strong>: Laravel redirige atrás con los errores (o responde 422 en
+                    JSON). El handler solo ve datos ya válidos.
+                </p>
+
+                <div class="note">
+                    <strong>Regla:</strong> <code>Valid&lt;T&gt;</code> consume el cuerpo de la petición, así que debe
+                    ser el <strong>último</strong> argumento del handler.
+                </div>
+            </section>
+
+            <section id="argumentos">
+                <h2><span class="num">5</span> Argumentos del handler: inyección y 404 automático</h2>
+
+                <p>Esto sí se parece mucho a PHP: el framework resuelve los argumentos por ti.</p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> show(<span class="t">Category</span> $category)
+{
+    <span class="k">return</span> Inertia::render(<span class="s">'Categories/Show'</span>, [
+        <span class="s">'category'</span> =&gt; $category,
+    ]);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code><span class="k">pub async fn</span> <span class="n">show</span>(category: <span class="t">Category</span>) -&gt; <span class="t">Page</span> {
+    inertia::render(<span class="s">"Categories/Show"</span>, <span class="a">props!</span> { category })
+}</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <code>{category}</code> en la URL se busca en la tabla y, si no existe, responde
+                        <strong>404 automáticamente</strong>. Igual que el route model binding de PHP.
+                    </li>
+                    <li>
+                        El argumento puede ser un struct de validación, un modelo, el usuario autenticado o un servicio
+                        del contenedor.
+                    </li>
+                    <li>No hay <code>$request</code> mágico: pides solo lo que necesitas.</li>
+                </ul>
+            </section>
+
+            <section id="auth">
+                <h2><span class="num">6</span> Autenticación: login, registro y sesión</h2>
+
+                <p>
+                    El framework trae la autenticación, pero no el <em>scaffolding</em>: no hay Breeze ni un
+                    <code>make:auth</code>. Lo que sí existe es el guard de sesión, el modelo <code>User</code> con
+                    <code>Authenticatable</code>, los middleware <code>Authenticate</code> y
+                    <code>RedirectIfAuthenticated</code>, y los helpers <code>Auth&lt;User&gt;</code>. Las rutas y las
+                    pantallas las escribes tú, igual que el CRUD.
+                </p>
+
+                <h3>El guard ya está registrado</h3>
+                <p>En <code>src/app.rs</code> ya hay un guard de sesión para tu modelo:</p>
+
+                <pre><code><span class="k">use</span> laravel::{Application, inertia, model};
+
+<span class="k">use</span> crate::models::User;
+
+<span class="k">pub fn</span> <span class="n">configure</span>() -&gt; <span class="t">ApplicationBuilder</span> {
+    <span class="t">Application</span>::configure()
+        <span class="c">// ...</span>
+        .<span class="n">with_auth</span>(|auth, _| {
+            auth.<span class="n">session</span>::&lt;<span class="t">model::Users</span>&lt;<span class="t">User</span>&gt;&gt;();
+        })
+}</code></pre>
+
+                <p>
+                    <code>User</code> deriva <code>Authenticatable</code> y la tabla ya tiene <code>password</code> y
+                    <code>remember_token</code>, así que no hay que crear nada para empezar. La sesión se guarda en la
+                    base de datos porque <code>SESSION_DRIVER=database</code>.
+                </p>
+
+                <h3>Login</h3>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> login(<span class="t">Request</span> $request)
+{
+    $credentials = $request-&gt;validate([
+        <span class="s">'email'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'email'</span>],
+        <span class="s">'password'</span> =&gt; [<span class="s">'required'</span>],
+    ]);
+
+    <span class="k">if</span> (! <span class="t">Auth</span>::attempt($credentials, $request-&gt;boolean(<span class="s">'remember'</span>))) {
+        <span class="k">return</span> back()-&gt;withErrors([
+            <span class="s">'email'</span> =&gt; <span class="s">'These credentials do not match our records.'</span>,
+        ]);
+    }
+
+    <span class="k">return</span> redirect()-&gt;intended(route(<span class="s">'dashboard'</span>));
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code><span class="a">#[laravel::input]</span>
+<span class="a">#[validate(anyone)]</span>
+<span class="k">pub struct</span> <span class="t">Login</span> {
+    <span class="a">#[transform(lowercase)]</span>
+    <span class="a">#[validate(required, email)]</span>
+    <span class="k">pub</span> email: <span class="t">String</span>,
+    <span class="a">#[validate(required)]</span>
+    <span class="k">pub</span> password: <span class="t">Password</span>,
+    <span class="a">#[serde(default)]</span>
+    <span class="k">pub</span> remember: <span class="t">bool</span>,
+}
+
+<span class="k">pub async fn</span> <span class="n">login</span>(auth: <span class="t">Auth</span>&lt;<span class="t">User</span>&gt;, login: <span class="t">ValidRequest</span>&lt;<span class="t">Login</span>&gt;)
+    -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Redirect</span>&gt;
+{
+    <span class="k">let</span> limit = <span class="t">Limit</span>::per_minute(<span class="n">5</span>);
+    <span class="k">let</span> key = format!(<span class="s">"login:{}|{}"</span>, login.email, login.request().ip());
+
+    rate_limit::check(&amp;key, limit).<span class="a">await</span>??;
+
+    <span class="k">if let</span> <span class="t">Err</span>(error) = auth
+        .attempt(&amp;login.email, &amp;login.password)
+        .remember(login.remember)
+        .<span class="a">await</span>
+    {
+        rate_limit::hit(&amp;key, limit).<span class="a">await</span>?;
+        <span class="k">return</span> <span class="t">Err</span>(error);
+    }
+
+    rate_limit::clear(&amp;key).<span class="a">await</span>?;
+
+    <span class="t">Ok</span>(<span class="t">Redirect</span>::intended(dashboard::show, ()))
+}</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <strong><code>Auth&lt;User&gt;</code></strong> es el extractor del guard:
+                        <code>attempt</code> busca por email, comprueba el hash y, si coincide, regenera la sesión y
+                        guarda al usuario.
+                    </li>
+                    <li>
+                        <strong><code>Password</code> en vez de <code>String</code></strong> mantiene la contraseña
+                        fuera de los logs y aplica el límite de longitud del hash. El campo del formulario se llama
+                        igual: <code>password</code>.
+                    </li>
+                    <li>
+                        <strong><code>ValidRequest&lt;Login&gt;</code></strong> valida <em>y</em> da acceso a la
+                        petición. Se usa aquí porque el rate limit necesita la IP del cliente; debe ser el último
+                        argumento.
+                    </li>
+                    <li>
+                        <strong>Solo cuentan los intentos fallidos.</strong> <code>check</code> comprueba el cupo sin
+                        sumar, <code>hit</code> suma al fallar y <code>clear</code> limpia al entrar bien. El
+                        <code>??</code> desenvuelve el error de caché y el <code>429</code> de demasiados intentos.
+                    </li>
+                    <li>
+                        <strong><code>if let Err(error) ... return Err(error)</code></strong> sustituye al
+                        <code>try/catch</code>: hace falta capturar el error para contar el intento antes de propagarlo.
+                    </li>
+                    <li>
+                        <strong><code>Redirect::intended(dashboard::show, ())</code></strong> es
+                        <code>redirect()-&gt;intended()</code>: vuelve a la URL que el invitado intentó abrir, o a la
+                        dashboard si no hay ninguna guardada.
+                    </li>
+                </ul>
+
+                <div class="note">
+                    <strong>Credenciales incorrectas:</strong> <code>attempt</code> devuelve un error de validación
+                    sobre <code>email</code> («These credentials do not match our records.»). No hay que crear el
+                    mensaje a mano: el formulario lo recibe en <code>errors.email</code>.
+                </div>
+
+                <h3>Registro</h3>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> register(<span class="t">Request</span> $request)
+{
+    $validated = $request-&gt;validate([
+        <span class="s">'name'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'max:255'</span>],
+        <span class="s">'email'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'email'</span>, <span class="s">'unique:users'</span>],
+        <span class="s">'password'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'confirmed'</span>, <span class="t">Password</span>::defaults()],
+    ]);
+
+    $user = <span class="t">User</span>::create($validated);
+    <span class="t">Auth</span>::login($user);
+
+    <span class="k">return</span> redirect()-&gt;route(<span class="s">'dashboard'</span>);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code><span class="a">#[laravel::input]</span>
+<span class="a">#[validate(anyone)]</span>
+<span class="k">pub struct</span> <span class="t">Register</span> {
+    <span class="a">#[validate(required, max_length(255))]</span>
+    <span class="k">pub</span> name: <span class="t">String</span>,
+    <span class="a">#[transform(lowercase)]</span>
+    <span class="a">#[validate(required, email, max_length(255), unique(User::email))]</span>
+    <span class="k">pub</span> email: <span class="t">String</span>,
+    <span class="a">#[validate(required, password, confirmed)]</span>
+    <span class="k">pub</span> password: <span class="t">Password</span>,
+}
+
+<span class="k">pub async fn</span> <span class="n">register</span>(auth: <span class="t">Auth</span>&lt;<span class="t">User</span>&gt;, <span class="t">Valid</span>(form): <span class="t">Valid</span>&lt;<span class="t">Register</span>&gt;)
+    -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Redirect</span>&gt;
+{
+    <span class="k">let</span> user = <span class="a">create!</span>(<span class="t">User</span> {
+        name: &amp;form.name,
+        email: &amp;form.email,
+        password: &amp;form.password,
+    })
+    .<span class="a">await</span>?;
+
+    auth.login(&amp;user).<span class="a">await</span>?;
+
+    inertia::flash(<span class="s">"success"</span>, <span class="s">"Account created."</span>)?;
+
+    <span class="t">Ok</span>(<span class="a">redirect!</span>(dashboard::show))
+}</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <strong><code>confirmed</code></strong> compara <code>password</code> con
+                        <code>password_confirmation</code>. La regla <code>password</code> exige por defecto 8
+                        caracteres y se puede configurar una sola vez con <code>PasswordRule</code> en
+                        <code>src/app.rs</code>.
+                    </li>
+                    <li>
+                        <strong><code>unique(User::email)</code> + <code>lowercase</code></strong> evita duplicados con
+                        distinta capitalización: en SQLite y PostgreSQL la comparación de texto distingue mayúsculas.
+                    </li>
+                    <li>
+                        <strong><code>create!</code> hashea la contraseña.</strong> El texto plano nunca llega a la base
+                        de datos; el campo de la tabla es <code>PasswordHash</code>, no un <code>String</code>.
+                    </li>
+                    <li>
+                        <strong><code>auth.login(&amp;user)</code></strong> es distinto de <code>attempt</code>: aquí el
+                        usuario ya existe y no hay credenciales que comprobar, solo se guarda la sesión.
+                    </li>
+                    <li>
+                        El registro es público por diseño: <code>#[validate(anyone)]</code> permite enviarlo a un
+                        invitado. Si quisieras cerrarlo, cambiarías la autorización, no las reglas.
+                    </li>
+                </ul>
+
+                <h3>Proteger rutas</h3>
+
+                <p>Los dos middleware se reparten las rutas en <code>src/routes/web.rs</code>:</p>
+
+                <pre><code>route.middleware(<span class="t">RedirectIfAuthenticated</span>).group(|route| {
+    route.get(<span class="s">"/login"</span>, auth::show_login);
+    route.post(<span class="s">"/login"</span>, auth::login);
+    route.get(<span class="s">"/register"</span>, auth::show_register);
+    route.post(<span class="s">"/register"</span>, auth::register);
+});
+
+route.middleware(<span class="t">Authenticate</span>).group(|route| {
+    route.post(<span class="s">"/logout"</span>, auth::logout);
+
+    <span class="a">resource!</span>(categories);
+    <span class="a">resource!</span>(posts);
+});</code></pre>
+
+                <ul>
+                    <li>
+                        <strong><code>Authenticate</code></strong> deja pasar solo a usuarios logueados. Si llega un
+                        invitado, guarda la URL en la sesión y redirige al login; si la petición espera JSON, responde
+                        <code>401</code>.
+                    </li>
+                    <li>
+                        <strong><code>RedirectIfAuthenticated</code></strong> hace lo contrario: un usuario que ya tiene
+                        sesión no necesita ver el login y se le manda a la página de inicio.
+                    </li>
+                    <li>
+                        <strong><code>resource!(categories)</code> funciona dentro del grupo</strong> porque expande a
+                        <code>route.resource(...)</code>, usando la misma variable <code>route</code> del closure.
+                    </li>
+                </ul>
+
+                <p>
+                    Para que <code>Authenticate</code> sepa a dónde mandar al invitado, hay que marcar las páginas con
+                    un atributo. El atributo no cambia el handler: solo registra la ruta.
+                </p>
+
+                <pre><code><span class="a">#[laravel::auth::page(login)]</span>
+<span class="k">pub async fn</span> <span class="n">show_login</span>() -&gt; <span class="t">Page</span> {
+    inertia::render(<span class="s">"Auth/Login"</span>, <span class="a">props!</span> {})
+}
+
+<span class="c">// En categories.rs: destino al que va un usuario ya logueado.</span>
+<span class="a">#[laravel::auth::page(home)]</span>
+<span class="k">pub async fn</span> <span class="n">index</span>() -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Page</span>&gt; {
+    <span class="c">// ...</span>
+}</code></pre>
+
+                <div class="note">
+                    <strong>Sin <code>page(login)</code></strong> el framework no tiene un formulario al que redirigir y
+                    responde <code>401</code> incluso en el navegador. Sin <code>page(home)</code>,
+                    <code>RedirectIfAuthenticated</code> cae a <code>/</code>.
+                </div>
+
+                <h3>Logout</h3>
+
+                <pre><code><span class="k">pub async fn</span> <span class="n">logout</span>(auth: <span class="t">Auth</span>&lt;<span class="t">User</span>&gt;, inertia: <span class="t">Inertia</span>)
+    -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Redirect</span>&gt;
+{
+    auth.logout().<span class="a">await</span>?;
+
+    inertia.clear_history();
+
+    <span class="t">Ok</span>(<span class="t">Redirect</span>::to(<span class="s">"/login"</span>))
+}</code></pre>
+
+                <ul>
+                    <li>
+                        <code>auth.logout()</code> vacía la sesión, regenera el ID y el token CSRF, e invalida las
+                        cookies “remember me” de todos los dispositivos.
+                    </li>
+                    <li>
+                        <code>inertia.clear_history()</code> y <code>encrypt_history(true)</code> en el middleware
+                        evitan que el botón “atrás” del navegador restaure páginas privadas después de salir.
+                    </li>
+                    <li>
+                        <code>Inertia</code> es un extractor más, como <code>Auth&lt;User&gt;</code>: pides solo lo que
+                        necesitas, sin un <code>$request</code> global.
+                    </li>
+                </ul>
+
+                <h3>Compartir el usuario con Inertia</h3>
+
+                <p>
+                    Para que React sepa quién está conectado, el middleware de Inertia comparte el usuario en todas las
+                    páginas. Esta es la línea que resuelve el usuario:
+                </p>
+
+                <pre><code><span class="k">impl</span> inertia::Middleware <span class="k">for</span> <span class="t">HandleInertiaRequests</span> {
+    <span class="k">async fn</span> <span class="n">share</span>(&amp;self, request: &amp;<span class="t">Request</span>) -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Props</span>&gt; {
+        <span class="k">let</span> user: <span class="t">Option</span>&lt;<span class="t">User</span>&gt; = request.user().<span class="a">await</span>?;
+
+        <span class="t">Ok</span>(<span class="a">props!</span> {
+            user =&gt; user,
+            <span class="c">// name, status, ...</span>
+        })
+    }
+
+    <span class="k">fn</span> <span class="n">configure</span>(&amp;self, config: inertia::Config) -&gt; inertia::Config {
+        config.encrypt_history(<span class="k">true</span>)
+    }
+}</code></pre>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parte</th>
+                            <th>Qué hace</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>request.user()</code></td>
+                            <td>
+                                Pide al guard de sesión el usuario autenticado. Si hay cookie “remember me”, también
+                                puede cargarlo desde ahí.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>: Option&lt;User&gt;</code></td>
+                            <td>
+                                Es obligatorio: <code>user&lt;U&gt;()</code> es genérico y no recibe ningún argumento
+                                del que deducir <code>U</code>. Sin la anotación el compilador falla con «type
+                                annotations needed». Equivale a <code>request.user::&lt;User&gt;()</code>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>.await</code></td>
+                            <td>Puede consultar la base de datos o el almacén de sesión; es asíncrono.</td>
+                        </tr>
+                        <tr>
+                            <td><code>?</code></td>
+                            <td>
+                                Si la carga falla (por ejemplo, la base de datos no responde), corta y devuelve el
+                                error. Que no haya usuario <em>no</em> es un error.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>Option&lt;User&gt;</code></td>
+                            <td>
+                                <code>Some(user)</code> con sesión, <code>None</code> para invitados. El equivalente a
+                                <code>$request-&gt;user()</code>, que devuelve <code>User|null</code>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>props! { user =&gt; user }</code></td>
+                            <td>
+                                Lo mete en los props compartidos. En React se lee como
+                                <code>usePage&lt;{ user: User | null }&gt;().props.user</code> y se usa para el nav, el
+                                nombre y el botón de logout.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    El JSON no lleva datos sensibles: <code>User</code> marca <code>password</code> y
+                    <code>remember_token</code> con <code>#[serde(skip)]</code>. Además, el usuario se carga una sola
+                    vez por petición: <code>Auth&lt;User&gt;</code>, <code>Authenticated&lt;User&gt;</code>,
+                    <code>request.user()</code> y <code>request.authenticated()</code> comparten la misma instancia.
+                </p>
+
+                <div class="note">
+                    <strong
+                        >¿Por qué <code>Option&lt;User&gt;</code> y no <code>Authenticated&lt;User&gt;</code>?</strong
+                    >
+                    Porque este middleware corre también en páginas públicas como <code>Welcome</code>,
+                    <code>Login</code> y <code>Register</code>. <code>Authenticated&lt;User&gt;</code> es para handlers
+                    protegidos: si no hay sesión, redirige al login o responde <code>401</code>.
+                </div>
+
+                <h3>Tabla de autenticación</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Idea</th>
+                            <th>Laravel PHP</th>
+                            <th>Laravel for Rust</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Intentar login</td>
+                            <td><code>Auth::attempt($credentials, $remember)</code></td>
+                            <td><code>auth.attempt(&amp;email, &amp;password).remember(remember).await?</code></td>
+                        </tr>
+                        <tr>
+                            <td>Login sin comprobar contraseña</td>
+                            <td><code>Auth::login($user)</code></td>
+                            <td><code>auth.login(&amp;user).await?</code></td>
+                        </tr>
+                        <tr>
+                            <td>Logout</td>
+                            <td><code>Auth::logout()</code></td>
+                            <td><code>auth.logout().await?</code></td>
+                        </tr>
+                        <tr>
+                            <td>Usuario actual</td>
+                            <td><code>$request-&gt;user()</code></td>
+                            <td><code>let user: Option&lt;User&gt; = request.user().await?;</code></td>
+                        </tr>
+                        <tr>
+                            <td>Exigir sesión en un handler</td>
+                            <td><code>auth</code> middleware</td>
+                            <td><code>Authenticated&lt;User&gt;</code></td>
+                        </tr>
+                        <tr>
+                            <td>Solo invitados</td>
+                            <td><code>guest</code> middleware</td>
+                            <td><code>RedirectIfAuthenticated</code></td>
+                        </tr>
+                        <tr>
+                            <td>Volver a la URL intentada</td>
+                            <td><code>redirect()-&gt;intended(...)</code></td>
+                            <td><code>Redirect::intended(handler, ())</code></td>
+                        </tr>
+                        <tr>
+                            <td>Rate limit del login</td>
+                            <td><code>RateLimiter::tooManyAttempts()</code></td>
+                            <td><code>rate_limit::{check, hit, clear}</code></td>
+                        </tr>
+                        <tr>
+                            <td>Hashear contraseña</td>
+                            <td><code>Hash::make()</code> / <code>bcrypt()</code></td>
+                            <td><code>create!</code> + <code>Password</code> / <code>PasswordHash</code></td>
+                        </tr>
+                        <tr>
+                            <td>Scaffolding</td>
+                            <td>Breeze / Jetstream / Fortify</td>
+                            <td>Se escribe a mano: handlers + páginas Inertia</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="ok">
+                    <strong>Lo que no cambia:</strong> el guard de sesión, el hash de contraseñas, el “remember me”, el
+                    rate limit y la redirección a la URL intentada funcionan igual que en PHP. Rust solo añade tipos
+                    explícitos: <code>Auth&lt;User&gt;</code>, <code>Option&lt;User&gt;</code>,
+                    <code>Authenticated&lt;User&gt;</code>.
+                </div>
+            </section>
+
+            <section id="roles">
+                <h2><span class="num">7</span> Roles y autorización: solo el admin entra al CRUD</h2>
+
+                <p>
+                    La autenticación responde «quién eres»; la autorización responde «qué puedes hacer». En este
+                    proyecto el CRUD de categorías y posts es solo para administradores. El rol vive en la tabla
+                    <code>users</code>, se comprueba en un middleware y el rechazo se explica en una página de Inertia.
+                </p>
+
+                <h3>El rol en la base de datos</h3>
+                <p>
+                    Una migración añade la columna con un valor por defecto. Así los usuarios que ya existen y los
+                    nuevos quedan como <code>regular</code> sin tocar cada inserción:
+                </p>
+
+                <pre><code><span class="k">pub async fn</span> <span class="n">migrate</span>(tx: &amp;<span class="k">mut</span> <span class="t">AnyTransaction</span>&lt;<span class="s">'_</span>&gt;) -&gt; <span class="t">laravel::Result</span>&lt;()&gt; {
+    tx.<span class="n">schema</span>()
+        .<span class="n">alter</span>(<span class="s">"users"</span>, |table| {
+            table
+                .<span class="n">enumeration</span>(<span class="s">"role"</span>, [<span class="s">"regular"</span>, <span class="s">"admin"</span>])
+                .<span class="n">default</span>(<span class="s">"regular"</span>);
+        })
+        .<span class="a">await</span>
+}</code></pre>
+
+                <p>
+                    En el modelo, un <code>enum</code> de Rust evita strings sueltos. <code>#[derive(Enum)]</code> es lo
+                    que permite usarlo como columna tipada, y <code>#[default]</code> le dice al framework que la base
+                    de datos asigna el valor si se omite al crear:
+                </p>
+
+                <pre><code><span class="a">#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Enum)]</span>
+<span class="a">#[serde(rename_all = "snake_case")]</span>
+<span class="k">pub enum</span> <span class="t">UserRole</span> {
+    <span class="a">#[default]</span>
+    Regular,
+    Admin,
+}
+
+<span class="a">#[model]</span>
+<span class="a">#[derive(Authenticatable)]</span>
+<span class="k">pub struct</span> <span class="t">User</span> {
+    <span class="c">// ...</span>
+    <span class="a">#[default]</span>
+    <span class="k">pub</span> role: <span class="t">UserRole</span>,
+    <span class="c">// ...</span>
+}
+
+<span class="k">impl</span> <span class="t">User</span> {
+    <span class="k">pub fn</span> <span class="n">is_admin</span>(&amp;self) -&gt; <span class="t">bool</span> {
+        self.role == <span class="t">UserRole</span>::Admin
+    }
+}</code></pre>
+
+                <p>
+                    El registro no recibe el rol desde el formulario. El handler crea el usuario sin ese campo y la base
+                    de datos aplica <code>regular</code>. Un cliente no puede hacerse admin enviando
+                    <code>role=admin</code>.
+                </p>
+
+                <h3>El middleware que corta el paso</h3>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="c">// app/Http/Middleware/EnsureUserIsAdmin.php</span>
+<span class="k">public function</span> handle(<span class="t">Request</span> $request, <span class="t">Closure</span> $next)
+{
+    <span class="k">if</span> (! $request-&gt;user()?-&gt;isAdmin()) {
+        <span class="k">abort</span>(<span class="n">403</span>);
+    }
+
+    <span class="k">return</span> $next($request);
+}
+
+<span class="c">// routes/web.php</span>
+<span class="t">Route</span>::middleware([<span class="s">'auth'</span>, <span class="s">'admin'</span>])
+    -&gt;<span class="n">group</span>(<span class="k">function</span> () {
+        <span class="t">Route</span>::resource(<span class="s">'categories'</span>, <span class="t">CategoryController</span>::<span class="k">class</span>);
+        <span class="t">Route</span>::resource(<span class="s">'posts'</span>, <span class="t">PostController</span>::<span class="k">class</span>);
+    });</code></pre>
+                    </div>
+                    <div>
+                        <div class="label rust">Laravel for Rust</div>
+                        <pre><code><span class="a">#[middleware]</span>
+<span class="k">pub async fn</span> <span class="n">require_admin</span>(
+    auth: <span class="t">Auth</span>&lt;<span class="t">User</span>&gt;,
+    request: <span class="t">Request</span>,
+    next: <span class="t">Next</span>,
+) -&gt; <span class="t">laravel::Result</span>&lt;<span class="t">Response</span>&gt; {
+    <span class="k">let</span> user = auth.<span class="n">user</span>().<span class="a">await</span>?;
+
+    <span class="k">if</span> !user.<span class="n">is_some_and</span>(|user| user.<span class="n">is_admin</span>()) {
+        laravel::<span class="n">abort!</span>(<span class="n">403</span>);
+    }
+
+    <span class="t">Ok</span>(next.<span class="n">run</span>(request).<span class="a">await</span>)
+}
+
+<span class="c">// src/routes/web.rs</span>
+route
+    .<span class="n">middleware</span>((<span class="t">Authenticate</span>, require_admin))
+    .<span class="n">group</span>(|route| {
+        <span class="n">resource!</span>(categories);
+        <span class="n">resource!</span>(posts);
+    });</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <strong><code>abort!(403)</code> con <code>!</code></strong> devuelve el error y corta el
+                        handler. <code>laravel::abort(403)</code> sin la macro solo construye un valor que el compilador
+                        avisa que no se usa.
+                    </li>
+                    <li>
+                        <strong>El middleware se ejecuta después de <code>Authenticate</code></strong
+                        >: si no hay sesión, el invitado va al login; si hay sesión pero es regular, recibe
+                        <code>403</code>. Por eso el grupo incluye los dos middleware.
+                    </li>
+                    <li>
+                        <strong>El extractor <code>Auth&lt;User&gt;</code> va antes de <code>request</code></strong
+                        >. Los middleware aceptan argumentos extraídos delante de <code>Request</code> y
+                        <code>Next</code>.
+                    </li>
+                    <li>
+                        <strong>Ocultar enlaces no es autorizar.</strong> El layout esconde «Categories» y «Posts» a los
+                        usuarios regulares, pero la protección real es este middleware: escribir la URL a mano también
+                        devuelve <code>403</code>.
+                    </li>
+                </ul>
+
+                <h3>Una página 403 que explica el motivo</h3>
+                <p>
+                    <code>HandleInertiaRequests</code> ya devuelve <code>Some("Error")</code> en
+                    <code>error_page</code>, así que cualquier error se renderiza con el componente <code>Error</code> y
+                    recibe <code>{ status, message }</code>. Basta con mirar el estado para dar un mensaje útil:
+                </p>
+
+                <pre><code><span class="k">export default function</span> <span class="n">Error</span>({ error }: <span class="t">Props</span>) {
+    <span class="k">const</span> forbidden = error.status === <span class="n">403</span>;
+
+    <span class="k">return</span> (
+        &lt;<span class="t">main</span>&gt;
+            &lt;<span class="t">h1</span>&gt;{forbidden ? <span class="s">'Admin role required'</span> : <span class="s">'Something went wrong'</span>}&lt;/<span class="t">h1</span>&gt;
+            &lt;<span class="t">p</span>&gt;
+                {forbidden
+                    ? <span class="s">'This area is only available to administrators...'</span>
+                    : error.message}
+            &lt;/<span class="t">p</span>&gt;
+        &lt;/<span class="t">main</span>&gt;
+    );
+}</code></pre>
+
+                <p>
+                    En PHP el equivalente es <code>resources/views/errors/403.blade.php</code>. La diferencia es que
+                    aquí la página es un componente de Inertia: comparte layout, props y navegación con el resto de la
+                    aplicación.
+                </p>
+
+                <h3>Probarlo</h3>
+                <pre><code><span class="a">#[laravel::test]</span>
+<span class="k">async fn</span> <span class="n">regular_users_cannot_manage_content</span>(app: <span class="t">Application</span>) -&gt; <span class="t">laravel::Result</span>&lt;()&gt; {
+    <span class="k">let</span> user = <span class="t">User</span>::<span class="n">factory</span>().<span class="n">create</span>().<span class="a">await</span>?;
+
+    app.<span class="n">get</span>(<span class="s">"/categories"</span>)
+        .<span class="n">acting_as</span>(&amp;user)
+        .<span class="a">await</span>
+        .<span class="n">assert_forbidden</span>();
+
+    <span class="t">Ok</span>(())
+}</code></pre>
+
+                <p>
+                    El factory tiene un estado <code>admin()</code> para el caso contrario:
+                    <code>User::factory().admin().create().await?</code>. Los tests del CRUD lo usan, y los tests de
+                    autenticación comprueban que el registro crea <code>regular</code>.
+                </p>
+
+                <div class="ok">
+                    <strong>Lo que no cambia:</strong> el rol es un dato más del usuario, la autorización se decide en
+                    el servidor y el <code>403</code> tiene su propia página. Rust añade el enum tipado y el
+                    <code>abort!</code>; PHP añade <code>Gate</code> y <code>Policy</code> para reglas más finas.
+                </div>
+            </section>
+
+            <section id="macros">
+                <h2>
+                    <span class="num">8</span> Macros: <code>create!</code>, <code>update!</code>,
+                    <code>redirect!</code>, <code>props!</code>
+                </h2>
+
+                <p>
+                    Las macros terminan en <code>!</code>. No son funciones normales: generan código en tiempo de
+                    compilación. Eso es lo que permite comprobar nombres de columnas y de rutas antes de arrancar.
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PHP</th>
+                            <th>Rust</th>
+                            <th>Qué comprueba el compilador</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Category::create($data)</code></td>
+                            <td><code>create!(Category { ..form }).await?</code></td>
+                            <td>que las columnas existan y los tipos cuadren</td>
+                        </tr>
+                        <tr>
+                            <td><code>$category-&gt;update($data)</code></td>
+                            <td><code>update!(category { ..form }).await?</code></td>
+                            <td>lo mismo; además exige <code>mut category</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>redirect()-&gt;route('categories.show', $c)</code></td>
+                            <td><code>redirect!(show, &amp;category)</code></td>
+                            <td>que el handler <code>show</code> exista y tenga una ruta</td>
+                        </tr>
+                        <tr>
+                            <td><code>['category' =&gt; $category]</code></td>
+                            <td><code>props! { category }</code></td>
+                            <td>nada especial; es azúcar para no repetir la clave</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    En <code>redirect!(show, &amp;category)</code> el <code>&amp;</code> significa «prestar» la
+                    categoría en vez de entregarla; el modelo sigue disponible después para otras cosas. En PHP los
+                    objetos se pasan por referencia sin pensarlo; en Rust hay que decirlo.
+                </p>
+            </section>
+
+            <section id="tabla">
+                <h2><span class="num">9</span> Tabla de equivalencias</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Idea</th>
+                            <th>Laravel PHP</th>
+                            <th>Laravel for Rust</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Acción</td>
+                            <td><code>public function index()</code></td>
+                            <td><code>pub async fn index()</code></td>
+                        </tr>
+                        <tr>
+                            <td>Éxito</td>
+                            <td><code>return $x;</code></td>
+                            <td><code>Ok(x)</code> como última expresión</td>
+                        </tr>
+                        <tr>
+                            <td>Fallo</td>
+                            <td><code>throw</code> / excepción</td>
+                            <td><code>Err</code> en el tipo + <code>?</code></td>
+                        </tr>
+                        <tr>
+                            <td>Esperar E/S</td>
+                            <td>implícito</td>
+                            <td><code>.await</code> explícito</td>
+                        </tr>
+                        <tr>
+                            <td>Validar</td>
+                            <td><code>$request-&gt;validate([...])</code></td>
+                            <td>struct con <code>#[validate(...)]</code></td>
+                        </tr>
+                        <tr>
+                            <td>Lista blanca de campos</td>
+                            <td><code>$fillable</code></td>
+                            <td><code>fills = Model</code></td>
+                        </tr>
+                        <tr>
+                            <td>Regla única al editar</td>
+                            <td><code>unique(...)-&gt;ignore($id)</code></td>
+                            <td><code>unique(Post::slug, ignore = route("post"))</code></td>
+                        </tr>
+                        <tr>
+                            <td>Respuesta</td>
+                            <td><code>Inertia::render('X', [...])</code></td>
+                            <td><code>inertia::render("X", props! { .. })</code></td>
+                        </tr>
+                        <tr>
+                            <td>Redirección</td>
+                            <td><code>redirect()-&gt;route('x.show', $m)</code></td>
+                            <td><code>redirect!(show, &amp;m)</code></td>
+                        </tr>
+                        <tr>
+                            <td>404 del binding</td>
+                            <td>automático</td>
+                            <td>automático</td>
+                        </tr>
+                        <tr>
+                            <td>Rutas CRUD</td>
+                            <td><code>Route::resource('categories', ...)</code></td>
+                            <td><code>resource!(categories);</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="errores">
+                <h2><span class="num">10</span> Errores típicos al empezar</h2>
+
+                <ol>
+                    <li>
+                        <strong>Olvidar <code>.await</code>.</strong> La variable queda como future, no como lista o
+                        modelo. Si dice «unused future» o el tipo no es el esperado, falta un <code>.await</code>.
+                    </li>
+                    <li>
+                        <strong>Olvidar <code>Ok(...)</code>.</strong> Si la firma devuelve
+                        <code>Result&lt;Page&gt;</code>, terminar con <code>Page</code> no compila: hay que envolverlo.
+                    </li>
+                    <li>
+                        <strong>Poner <code>;</code> en la última expresión.</strong> Convierte el valor en
+                        <code>()</code>
+                        y rompe el tipo de retorno.
+                    </li>
+                    <li>
+                        <strong>Olvidar <code>mut</code> al actualizar.</strong>
+                        <code>update!(category { ..form })</code> modifica el modelo en memoria; la variable debe ser
+                        <code>mut category: Category</code>.
+                    </li>
+                    <li>
+                        <strong>No importar el prelude.</strong> <code>use laravel::prelude::*;</code> trae
+                        <code>Valid</code>, <code>Redirect</code>, <code>redirect!</code>, <code>route!</code> y
+                        <code>or_abort</code>. Sin él, los ejemplos de la documentación no compilan.
+                    </li>
+                    <li>
+                        <strong>Usar <code>$</code> o <code>return</code> por costumbre.</strong> En Rust no hay
+                        <code>$</code>: variables <code>let</code>, tipos después de <code>:</code> y <code>?</code> en
+                        lugar de excepciones.
+                    </li>
+                    <li>
+                        <strong>Olvidar <code>#[laravel::auth::page(login)]</code>.</strong>
+                        <code>Authenticate</code> no sabe a dónde redirigir al invitado y responde
+                        <code>401</code> aunque sea una visita normal del navegador.
+                    </li>
+                    <li>
+                        <strong>No anotar el tipo en <code>request.user()</code>.</strong> El método es genérico y no
+                        recibe el tipo como argumento: escribe <code>let user: Option&lt;User&gt; = ...</code> o
+                        <code>request.user::&lt;User&gt;()</code>, o el compilador pedirá «type annotations needed».
+                    </li>
+                </ol>
+
+                <div class="ok">
+                    <strong>Lo que no cambia:</strong> las siete acciones, los nombres de las rutas, las reglas de
+                    validación, el route model binding, los props de Inertia y el hecho de que el handler debe ser
+                    corto. Rust añade ruido de tipos, pero también te avisa de los errores antes de abrir el navegador.
+                </div>
+            </section>
+
+            <footer>
+                Documento generado para el proyecto <code>testrust</code>. Ejemplos base:
+                <code>src/http/handlers/categories.rs</code>, <code>src/http/handlers/auth.rs</code> y
+                <code>src/http/middleware/admin.rs</code>. Para abrirlo: <code>xdg-open laravel-rust-vs-php.html</code>.
+            </footer>
+        </div>
+    </body>
+</html>

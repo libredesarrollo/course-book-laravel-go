@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Laravel for Go vs Laravel PHP — leer un handler</title>
+        <style>
+            :root {
+                --ink: #1b1b18;
+                --muted: #706f6c;
+                --line: #e4e2df;
+                --bg: #faf9f7;
+                --card: #ffffff;
+                --accent: #f53003;
+                --php: #777bb4;
+                --go: #00758d;
+                --ok: #0f7b4f;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+                line-height: 1.65;
+                font-size: 16px;
+            }
+
+            .wrap {
+                max-width: 980px;
+                margin: 0 auto;
+                padding: 56px 24px 96px;
+            }
+
+            header.title {
+                margin-bottom: 40px;
+            }
+
+            header.title p.kicker {
+                margin: 0 0 10px;
+                font-size: 12px;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--accent);
+                font-weight: 600;
+            }
+
+            h1 {
+                margin: 0 0 12px;
+                font-size: 34px;
+                line-height: 1.2;
+                letter-spacing: -0.02em;
+            }
+
+            header.title p.lead {
+                margin: 0;
+                color: var(--muted);
+                max-width: 70ch;
+            }
+
+            nav.toc {
+                margin: 32px 0 48px;
+                padding: 20px 24px;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+            }
+
+            nav.toc strong {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 13px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--muted);
+            }
+
+            nav.toc ol {
+                margin: 0;
+                padding-left: 20px;
+                columns: 2;
+                column-gap: 32px;
+            }
+            nav.toc li {
+                margin: 2px 0;
+            }
+            nav.toc a {
+                color: var(--ink);
+                text-decoration: none;
+                border-bottom: 1px solid transparent;
+            }
+            nav.toc a:hover {
+                border-color: var(--accent);
+            }
+
+            section {
+                margin: 0 0 44px;
+                scroll-margin-top: 24px;
+            }
+
+            h2 {
+                margin: 0 0 6px;
+                font-size: 23px;
+                letter-spacing: -0.01em;
+            }
+
+            h2 .num {
+                display: inline-block;
+                min-width: 1.6em;
+                color: var(--accent);
+                font-variant-numeric: tabular-nums;
+            }
+
+            h3 {
+                margin: 24px 0 8px;
+                font-size: 17px;
+            }
+
+            p {
+                margin: 0 0 14px;
+            }
+            ul,
+            ol {
+                margin: 0 0 14px;
+                padding-left: 22px;
+            }
+            li {
+                margin: 5px 0;
+            }
+
+            code {
+                font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+                font-size: 0.9em;
+                background: #f0eeeb;
+                border: 1px solid var(--line);
+                border-radius: 4px;
+                padding: 1px 5px;
+                white-space: nowrap;
+            }
+
+            pre {
+                margin: 0;
+                padding: 16px 18px;
+                overflow-x: auto;
+                background: #1b1b18;
+                color: #f1efec;
+                border-radius: 8px;
+                font-size: 13.5px;
+                line-height: 1.6;
+            }
+
+            pre code {
+                background: none;
+                border: 0;
+                padding: 0;
+                color: inherit;
+                white-space: pre;
+                font-size: inherit;
+            }
+
+            pre .c {
+                color: #9c9a95;
+            } /* comentario */
+            pre .k {
+                color: #ff9d7a;
+            } /* palabra clave */
+            pre .s {
+                color: #b8e0a0;
+            } /* string */
+            pre .t {
+                color: #8fd0ff;
+            } /* tipo */
+            pre .a {
+                color: #ffd479;
+            } /* atributo/función */
+            pre .n {
+                color: #e7c6ff;
+            } /* número / nombre especial */
+
+            .compare {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 14px;
+                margin: 16px 0 20px;
+            }
+
+            @media (max-width: 780px) {
+                .compare {
+                    grid-template-columns: 1fr;
+                }
+                nav.toc ol {
+                    columns: 1;
+                }
+            }
+
+            .compare > div {
+                min-width: 0;
+            }
+
+            .compare .label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 6px;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .label.php {
+                color: var(--php);
+            }
+            .label.go {
+                color: var(--go);
+            }
+
+            .label::before {
+                content: '';
+                width: 8px;
+                height: 8px;
+                border-radius: 999px;
+                background: currentColor;
+            }
+
+            .note {
+                margin: 16px 0;
+                padding: 14px 18px;
+                background: #fff7f3;
+                border: 1px solid #f6d3c4;
+                border-left: 4px solid var(--accent);
+                border-radius: 6px;
+            }
+
+            .note strong {
+                color: var(--accent);
+            }
+
+            .ok {
+                margin: 16px 0;
+                padding: 14px 18px;
+                background: #f1faf4;
+                border: 1px solid #cdebd8;
+                border-left: 4px solid var(--ok);
+                border-radius: 6px;
+            }
+
+            .ok strong {
+                color: var(--ok);
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 14px 0 22px;
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                overflow: hidden;
+                font-size: 14.5px;
+            }
+
+            th,
+            td {
+                text-align: left;
+                padding: 10px 14px;
+                border-bottom: 1px solid var(--line);
+                vertical-align: top;
+            }
+
+            th {
+                background: #f4f2ef;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                color: var(--muted);
+            }
+            tr:last-child td {
+                border-bottom: 0;
+            }
+            td code {
+                white-space: nowrap;
+            }
+
+            .file {
+                margin: 0 0 10px;
+                font-family: ui-monospace, monospace;
+                font-size: 12.5px;
+                color: var(--muted);
+            }
+
+            footer {
+                margin-top: 56px;
+                padding-top: 20px;
+                border-top: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 13.5px;
+            }
+
+            @media print {
+                body {
+                    background: #fff;
+                }
+                nav.toc {
+                    display: none;
+                }
+                pre {
+                    border: 1px solid #ddd;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header class="title">
+                <p class="kicker">Laravel for Go · guía corta</p>
+                <h1>Leer un handler de Go viniendo de Laravel PHP</h1>
+                <p class="lead">
+                    Usamos como ejemplo <code>handlers/categories/categories.go</code> y
+                    <code>handlers/posts/posts.go</code>; los fragmentos de autenticación siguen la documentación
+                    oficial del framework. La idea de fondo no cambia: rutas, acciones CRUD, validación y páginas
+                    Inertia. Lo que cambia es cómo Go expresa <em>esas</em> ideas.
+                </p>
+            </header>
+
+            <nav class="toc">
+                <strong>Contenido</strong>
+                <ol>
+                    <li><a href="#sincronia">Sincronía: no hay async/await</a></li>
+                    <li><a href="#fallos">El error y web.Fail</a></li>
+                    <li><a href="#retorno">Cómo se retorna</a></li>
+                    <li><a href="#validacion">Validación en el mismo archivo</a></li>
+                    <li><a href="#argumentos">El handler recibe r, no inyección mágica</a></li>
+                    <li><a href="#auth">Login, registro y sesión</a></li>
+                    <li><a href="#roles">Roles y autorización</a></li>
+                    <li><a href="#funciones">Funciones concretas, sin macros</a></li>
+                    <li><a href="#tabla">Tabla de equivalencias</a></li>
+                    <li><a href="#errores">Errores típicos</a></li>
+                </ol>
+            </nav>
+
+            <section id="sincronia">
+                <h2><span class="num">1</span> Sincronía: no hay <code>async</code> ni <code>await</code></h2>
+
+                <p>
+                    En PHP una petición es síncrona: llamas a la base de datos y el hilo espera. En Go pasa lo mismo
+                    desde el punto de vista del handler: escribes código secuencial. Lo que cambia es que cada petición
+                    la atiende una goroutine del servidor, así que no necesitas promesas ni <code>await</code>.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> index()
+{
+    $categories = Category::orderBy(<span class="s">'title'</span>)-&gt;get();
+
+    <span class="k">return</span> Inertia::render(<span class="s">'Categories/Index'</span>, [
+        <span class="s">'categories'</span> =&gt; $categories,
+    ]);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="k">func</span> <span class="n">Index</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    categories, err := <span class="t">model</span>.<span class="t">Query</span>[<span class="t">models.Category</span>]().
+        <span class="n">OrderBy</span>(<span class="s">"title"</span>).
+        <span class="n">Get</span>(r)
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">return</span> inertia.<span class="n">Render</span>(<span class="s">"Categories/Index"</span>, inertia.<span class="t">Props</span>{
+        <span class="s">"categories"</span>: categories,
+    })
+}</code></pre>
+                    </div>
+                </div>
+
+                <h3>Las tres reglas prácticas</h3>
+                <ul>
+                    <li>
+                        <strong>No hay <code>.await</code>.</strong> <code>Get(r)</code> ejecuta la consulta y devuelve
+                        dos valores: el resultado y un <code>error</code>. La espera la hace el runtime del servidor.
+                    </li>
+                    <li>
+                        <strong>Los errores son valores, no excepciones.</strong> Cada operación que puede fallar
+                        devuelve un <code>error</code> como último valor. Lo compruebas con
+                        <code>if err != nil</code>.
+                    </li>
+                    <li>
+                        <strong>Pasa <code>r</code> como contexto.</strong> <code>*web.Request</code> implementa
+                        <code>context.Context</code>, así que las consultas y los modelos reciben la petición, no un
+                        <code>context.Background()</code> suelto.
+                    </li>
+                </ul>
+
+                <div class="note">
+                    <strong>Ojo:</strong> el compilador no te obliga a comprobar el error. Si escribes
+                    <code>categories, _ := ...</code>, el programa compila y puedes acabar usando un valor cero sin
+                    darte cuenta. En este proyecto, la convención es devolver siempre <code>web.Fail(err)</code>.
+                </div>
+            </section>
+
+            <section id="fallos">
+                <h2><span class="num">2</span> El error y <code>web.Fail</code></h2>
+
+                <p>
+                    En PHP el éxito es <code>return $valor</code>; los errores se lanzan con <code>throw</code> y los
+                    captura el framework. En Go no hay excepciones: la posibilidad de fallar se representa con el tipo
+                    <code>error</code> y se propaga a mano.
+                </p>
+
+                <p>
+                    Todos los handlers tienen la misma forma: <code>func Acción(r *web.Request) *web.Response</code>.
+                    El éxito es un <code>return</code> normal; el fallo es <code>return web.Fail(err)</code>.
+                    <code>web.Fail</code> convierte el error en la respuesta correcta: redirección atrás con errores
+                    para un formulario, <code>422</code> para JSON, <code>404</code> para un modelo ausente o
+                    <code>500</code> para un fallo inesperado.
+                </p>
+
+                <pre><code><span class="k">func</span> <span class="n">Store</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    form, err := r.<span class="n">Validate</span>[<span class="t">StoreCategory</span>]()
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    category := <span class="t">models.Category</span>{Title: form.Title, Slug: form.Slug}
+    <span class="k">if</span> err := <span class="t">model</span>.<span class="n">Create</span>(r, &amp;category); err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)   <span class="c">// si falla el INSERT, se corta aquí</span>
+    }
+
+    inertia.<span class="n">Flash</span>(r, <span class="s">"success"</span>, <span class="s">"Category created."</span>)
+
+    <span class="k">return</span> web.<span class="n">RedirectRoute</span>(<span class="s">"categories.show"</span>, <span class="s">"category"</span>, &amp;category)
+}</code></pre>
+
+                <h3>¿Cuándo NO hay error?</h3>
+                <p>
+                    Cuando la operación no puede fallar. Por eso <code>Create</code> devuelve directamente la página.
+                    <code>Show</code>, en cambio, puede fallar al buscar el modelo y por eso comprueba el error:
+                </p>
+
+                <pre><code><span class="c">// No hay base de datos ni nada que pueda fallar.</span>
+<span class="k">func</span> <span class="n">Create</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    <span class="k">return</span> inertia.<span class="n">Render</span>(<span class="s">"Categories/Create"</span>)
+}
+
+<span class="c">// El binding puede devolver 404: sí hay error que comprobar.</span>
+<span class="k">func</span> <span class="n">Show</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    category, err := <span class="t">model</span>.<span class="n">FromRoute</span>[<span class="t">models.Category</span>](r, <span class="s">"category"</span>)
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">return</span> inertia.<span class="n">Render</span>(<span class="s">"Categories/Show"</span>, inertia.<span class="t">Props</span>{<span class="s">"category"</span>: category})
+}</code></pre>
+
+                <div class="ok">
+                    <strong>Resumen:</strong> no hay <code>Result&lt;T&gt;</code> ni <code>?</code>. Hay
+                    <code>error</code>, <code>if err != nil</code> y <code>return web.Fail(err)</code>. El tipo de
+                    retorno siempre es <code>*web.Response</code>.
+                </div>
+            </section>
+
+            <section id="retorno">
+                <h2><span class="num">3</span> Cómo se retorna</h2>
+
+                <p>
+                    Go usa <code>return</code> explícito, siempre. No existe el «valor de la última expresión» como en
+                    Rust. Si una función devuelve algo, lo dice su firma y cada salida lleva <code>return</code>.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">return</span> Inertia::render(<span class="s">'Categories/Show'</span>, [
+    <span class="s">'category'</span> =&gt; $category,
+]);</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="k">return</span> inertia.<span class="n">Render</span>(<span class="s">"Categories/Show"</span>, inertia.<span class="t">Props</span>{
+    <span class="s">"category"</span>: category,
+})</code></pre>
+                    </div>
+                </div>
+
+                <p>
+                    El patrón habitual es <em>early return</em>: primero compruebas las condiciones que pueden fallar y
+                    sales; el camino feliz queda al final, sin anidar.
+                </p>
+
+                <pre><code><span class="k">func</span> <span class="n">Destroy</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    category, err := <span class="t">model</span>.<span class="n">FromRoute</span>[<span class="t">models.Category</span>](r, <span class="s">"category"</span>)
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">if</span> err := <span class="t">model</span>.<span class="n">Delete</span>(r, &amp;category); err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    inertia.<span class="n">Flash</span>(r, <span class="s">"success"</span>, <span class="s">"Category deleted."</span>)
+
+    <span class="k">return</span> web.<span class="n">RedirectRoute</span>(<span class="s">"categories.index"</span>)
+}</code></pre>
+
+                <p>Entonces, en un handler tienes dos tipos de salida:</p>
+                <ul>
+                    <li>salida de error: cualquier <code>return web.Fail(err)</code>;</li>
+                    <li>salida normal: el <code>return</code> final con la página o la redirección.</li>
+                </ul>
+
+                <div class="note">
+                    <strong>Error clásico:</strong> escribir <code>web.Fail(err)</code> sin <code>return</code>. La
+                    función no compila si falta un retorno, pero si el compilador no lo detecta en una rama, el handler
+                    sigue ejecutándose con datos inválidos. <code>web.Fail(err)</code> construye una respuesta; no corta
+                    la función por sí solo.
+                </div>
+            </section>
+
+            <section id="validacion">
+                <h2><span class="num">4</span> Validación en el mismo archivo</h2>
+
+                <p>
+                    En PHP lo normal es un <code>FormRequest</code> aparte o un
+                    <code>$request-&gt;validate([...])</code> dentro del método. En Laravel for Go la validación es un
+                    <strong>struct tipado con un método <code>Rules</code></strong>, declarado en el mismo archivo del
+                    handler.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> store(<span class="t">Request</span> $request)
+{
+    $validated = $request-&gt;validate([
+        <span class="s">'title'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'max:255'</span>],
+        <span class="s">'slug'</span>  =&gt; [
+            <span class="s">'required'</span>, <span class="s">'max:255'</span>, <span class="s">'alpha_dash'</span>,
+            <span class="t">Rule</span>::unique(<span class="s">'categories'</span>, <span class="s">'slug'</span>),
+        ],
+    ]);
+
+    $category = <span class="t">Category</span>::create($validated);
+
+    <span class="k">return</span> redirect()-&gt;route(<span class="s">'categories.show'</span>, $category);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="k">type</span> <span class="t">StoreCategory</span> <span class="k">struct</span> {
+    Title <span class="t">string</span> <span class="s">`json:"title"`</span>
+    Slug  <span class="t">string</span> <span class="s">`json:"slug" transform:"lowercase"`</span>
+}
+
+<span class="k">func</span> (f *<span class="t">StoreCategory</span>) <span class="n">Rules</span>() <span class="t">validation.Rules</span> {
+    <span class="k">return</span> validation.<span class="n">For</span>(f,
+        rule.<span class="n">Field</span>(&amp;f.Title, rule.<span class="n">Required</span>, rule.<span class="n">Max</span>(<span class="n">255</span>)),
+        rule.<span class="n">Field</span>(&amp;f.Slug,
+            rule.<span class="n">Required</span>,
+            rule.<span class="n">Max</span>(<span class="n">255</span>),
+            <span class="t">model</span>.<span class="n">Unique</span>[<span class="t">models.Category</span>](),
+        ),
+    )
+}
+
+<span class="k">func</span> <span class="n">Store</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    form, err := r.<span class="n">Validate</span>[<span class="t">StoreCategory</span>]()
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    category := <span class="t">models.Category</span>{Title: form.Title, Slug: form.Slug}
+    <span class="k">if</span> err := <span class="t">model</span>.<span class="n">Create</span>(r, &amp;category); err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">return</span> web.<span class="n">RedirectRoute</span>(<span class="s">"categories.show"</span>, <span class="s">"category"</span>, &amp;category)
+}</code></pre>
+                    </div>
+                </div>
+
+                <h3>Qué gana el struct</h3>
+                <ul>
+                    <li>
+                        <strong>Los nombres se comprueban al compilar.</strong> <code>rule.Field(&amp;f.Title, ...)</code>
+                        no compila si el campo no existe. Un typo en el nombre del campo se detecta antes de arrancar.
+                    </li>
+                    <li>
+                        <strong>Los tipos validan de base.</strong> No hace falta la regla <code>string</code>: el campo
+                        ya es <code>string</code>. Un JSON con un número en <code>title</code> no entra.
+                    </li>
+                    <li>
+                        <strong>El struct de entrada es una lista blanca.</strong> Solo copias al modelo los campos que
+                        declaras. Si alguien manda <code>is_admin=1</code>, se ignora. Eso sustituye a
+                        <code>$fillable</code> / <code>$request->validated()</code>.
+                    </li>
+                    <li>
+                        <strong><code>transform:"lowercase"</code></strong> normaliza <em>antes</em> de validar y
+                        guardar, así que <code>"Hardware"</code> pasa la regla y se guarda como <code>"hardware"</code>.
+                    </li>
+                    <li>
+                        <strong><code>model.Unique[T]().Ignore(category)</code></strong> es el equivalente a
+                        <code>-&gt;ignore($category)</code>: al editar, la fila actual no cuenta como duplicada.
+                    </li>
+                </ul>
+
+                <h3>Quién puede enviar el formulario</h3>
+                <p>
+                    El struct puede implementar <code>Authorize(r *web.Request) error</code>. Se ejecuta antes de la
+                    validación: si devuelve un error, el formulario no se valida. Ese es el hueco donde en PHP pondrías
+                    <code>middleware('auth')</code> o un <code>Gate</code>.
+                </p>
+
+                <pre><code><span class="k">func</span> (<span class="t">StoreCategory</span>) <span class="n">Authorize</span>(r *<span class="t">web.Request</span>) <span class="t">error</span> {
+    user := r.<span class="n">User</span>[<span class="t">models.User</span>]()
+
+    <span class="k">return</span> auth.<span class="n">Allow</span>(user != <span class="k">nil</span> &amp;&amp; user.IsAdmin())
+}</code></pre>
+
+                <h3>Cómo llega el formulario al handler</h3>
+                <p>
+                    <code>r.Validate[StoreCategory]()</code> lee el cuerpo, valida y devuelve el struct relleno. Si la
+                    validación falla, <strong>el handler no se ejecuta</strong>: Laravel redirige atrás con los errores
+                    (o responde <code>422</code> en JSON). El handler solo ve datos ya válidos.
+                </p>
+
+                <div class="note">
+                    <strong>Regla:</strong> nunca valides directamente en el modelo
+                    (<code>r.Validate[models.Category]()</code>). Usa siempre un struct de entrada y copia los campos
+                    permitidos. Ese paso es tu <code>$fillable</code>.
+                </div>
+            </section>
+
+            <section id="argumentos">
+                <h2><span class="num">5</span> El handler recibe <code>r</code>, no inyección mágica</h2>
+
+                <p>
+                    En PHP el framework resuelve los argumentos del controlador. En Go la firma es siempre la misma:
+                    <code>func Acción(r *web.Request) *web.Response</code>. Tú sacas de <code>r</code> lo que necesitas.
+                </p>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> show(<span class="t">Category</span> $category)
+{
+    <span class="k">return</span> Inertia::render(<span class="s">'Categories/Show'</span>, [
+        <span class="s">'category'</span> =&gt; $category,
+    ]);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="k">func</span> <span class="n">Show</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    category, err := <span class="t">model</span>.<span class="n">FromRoute</span>[<span class="t">models.Category</span>](r, <span class="s">"category"</span>)
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">return</span> inertia.<span class="n">Render</span>(<span class="s">"Categories/Show"</span>, inertia.<span class="t">Props</span>{<span class="s">"category"</span>: category})
+}</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <code>{category}</code> en la URL se busca en la tabla y, si no existe, responde
+                        <strong>404 automáticamente</strong>. Igual que el route model binding de PHP, pero lo pides con
+                        <code>model.FromRoute</code>.
+                    </li>
+                    <li>
+                        De <code>r</code> salen también el usuario autenticado (<code>r.User[models.User]()</code> o
+                        <code>models.CurrentUser(r)</code>), la validación (<code>r.Validate[T]()</code>), los filtros de
+                        query (<code>r.Query[T]()</code>) y los servicios (<code>services.From(r)</code>).
+                    </li>
+                    <li>No hay <code>$request</code> ni argumentos inyectados: pides solo lo que necesitas.</li>
+                </ul>
+            </section>
+
+            <section id="auth">
+                <h2><span class="num">6</span> Autenticación: login, registro y sesión</h2>
+
+                <p>
+                    El framework trae la autenticación, pero no el <em>scaffolding</em>: no hay Breeze ni un
+                    <code>make:auth</code>. Lo que sí existe es el guard de sesión, el modelo <code>User</code> con
+                    <code>auth.Authenticatable</code>, los middleware <code>auth.Authenticate</code> y
+                    <code>auth.RedirectIfAuthenticated</code>, y las funciones <code>auth.Attempt</code>,
+                    <code>auth.Login</code> y <code>auth.Logout</code>. Las rutas y las pantallas las escribes tú,
+                    igual que el CRUD.
+                </p>
+
+                <h3>El guard ya está registrado</h3>
+                <p>En <code>bootstrap/app.go</code> ya hay un guard de sesión para tu modelo:</p>
+
+                <pre><code><span class="k">Middleware</span>: <span class="k">func</span>(m *<span class="t">laravel.Middleware</span>, cfg *<span class="t">config.Config</span>) {
+    m.Web.<span class="n">Append</span>(auth.<span class="t">Session</span>[<span class="t">models.User</span>]{})
+
+    m.Web.<span class="n">Append</span>(inertia.<span class="t">Middleware</span>{
+        Share:     share,
+        ErrorPage: <span class="s">"Error"</span>,
+    })
+},</code></pre>
+
+                <p>
+                    <code>User</code> implementa <code>auth.Authenticatable</code> y la tabla ya tiene
+                    <code>password</code> y <code>remember_token</code>, así que no hay que crear nada para empezar.
+                    La sesión se guarda según <code>SESSION_DRIVER</code>.
+                </p>
+
+                <h3>Login</h3>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> login(<span class="t">Request</span> $request)
+{
+    $credentials = $request-&gt;validate([
+        <span class="s">'email'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'email'</span>],
+        <span class="s">'password'</span> =&gt; [<span class="s">'required'</span>],
+    ]);
+
+    <span class="k">if</span> (! <span class="t">Auth</span>::attempt($credentials, $request-&gt;boolean(<span class="s">'remember'</span>))) {
+        <span class="k">return</span> back()-&gt;withErrors([
+            <span class="s">'email'</span> =&gt; <span class="s">'These credentials do not match our records.'</span>,
+        ]);
+    }
+
+    <span class="k">return</span> redirect()-&gt;intended(route(<span class="s">'dashboard'</span>));
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="k">type</span> <span class="t">Login</span> <span class="k">struct</span> {
+    Email    <span class="t">string</span> <span class="s">`json:"email" transform:"lowercase"`</span>
+    Password <span class="t">string</span> <span class="s">`json:"password"`</span>
+    Remember <span class="t">bool</span>   <span class="s">`json:"remember"`</span>
+}
+
+<span class="k">func</span> (f *<span class="t">Login</span>) <span class="n">Rules</span>() <span class="t">validation.Rules</span> {
+    <span class="k">return</span> validation.<span class="n">For</span>(f,
+        rule.<span class="n">Field</span>(&amp;f.Email, rule.<span class="n">Required</span>, rule.<span class="n">Email</span>),
+        rule.<span class="n">Field</span>(&amp;f.Password, rule.<span class="n">Required</span>),
+    )
+}
+
+<span class="k">func</span> <span class="n">Store</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    form, err := r.<span class="n">Validate</span>[<span class="t">Login</span>]()
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    limit := rate.<span class="n">PerMinute</span>(<span class="n">5</span>)
+    key := <span class="s">"login:"</span> + strings.<span class="n">ToLower</span>(form.Email) + <span class="s">"|"</span> + r.<span class="n">IP</span>()
+
+    <span class="k">if</span> _, err := rate.<span class="n">Check</span>(r, key, limit); err != <span class="k">nil</span> {
+        <span class="k">if</span> tooMany, ok := errors.<span class="n">AsType</span>[*<span class="t">rate.TooManyAttemptsError</span>](err); ok {
+            <span class="k">return</span> web.<span class="n">Fail</span>(tooMany.<span class="n">On</span>(<span class="s">"email"</span>, <span class="s">"Too many login attempts. Please try again later."</span>))
+        }
+
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">if</span> err := auth.<span class="n">Attempt</span>(r, form.Email, form.Password, form.Remember); err != <span class="k">nil</span> {
+        _, _ = rate.<span class="n">Hit</span>(r, key, limit)
+
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    _ = rate.<span class="n">Clear</span>(r, key)
+
+    <span class="k">return</span> auth.<span class="n">RedirectIntendedRoute</span>(<span class="s">"dashboard"</span>)
+}</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <strong><code>auth.Attempt(r, email, password, remember)</code></strong> busca por email,
+                        comprueba el hash y, si coincide, regenera la sesión y guarda al usuario.
+                    </li>
+                    <li>
+                        <strong><code>Remember</code> es un <code>bool</code> normal.</strong> Un checkbox marcado llega
+                        como <code>"on"</code> y el binding lo convierte a <code>true</code>; si no se marca, el campo
+                        no se envía y se queda en <code>false</code>.
+                    </li>
+                    <li>
+                        <strong>Solo cuentan los intentos fallidos.</strong> <code>Check</code> comprueba el cupo sin
+                        sumar, <code>Hit</code> suma al fallar y <code>Clear</code> limpia al entrar bien.
+                    </li>
+                    <li>
+                        <strong><code>auth.RedirectIntendedRoute("dashboard")</code></strong> es
+                        <code>redirect()-&gt;intended()</code>: vuelve a la URL que el invitado intentó abrir, o a la
+                        dashboard si no hay ninguna guardada.
+                    </li>
+                </ul>
+
+                <div class="note">
+                    <strong>Credenciales incorrectas:</strong> <code>auth.Attempt</code> devuelve un error de validación
+                    sobre <code>email</code> («These credentials do not match our records.»). No hay que crear el
+                    mensaje a mano: el formulario lo recibe en <code>errors.email</code>.
+                </div>
+
+                <h3>Registro</h3>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="k">public function</span> register(<span class="t">Request</span> $request)
+{
+    $validated = $request-&gt;validate([
+        <span class="s">'name'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'max:255'</span>],
+        <span class="s">'email'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'email'</span>, <span class="s">'unique:users'</span>],
+        <span class="s">'password'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'confirmed'</span>, <span class="t">Password</span>::defaults()],
+    ]);
+
+    $user = <span class="t">User</span>::create($validated);
+    <span class="t">Auth</span>::login($user);
+
+    <span class="k">return</span> redirect()-&gt;route(<span class="s">'dashboard'</span>);
+}</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="k">type</span> <span class="t">SignUp</span> <span class="k">struct</span> {
+    Name     <span class="t">string</span> <span class="s">`json:"name"`</span>
+    Email    <span class="t">string</span> <span class="s">`json:"email" transform:"lowercase"`</span>
+    Password <span class="t">string</span> <span class="s">`json:"password"`</span>
+}
+
+<span class="k">func</span> (f *<span class="t">SignUp</span>) <span class="n">Rules</span>() <span class="t">validation.Rules</span> {
+    <span class="k">return</span> validation.<span class="n">For</span>(f,
+        rule.<span class="n">Field</span>(&amp;f.Name, rule.<span class="n">Required</span>, rule.<span class="n">Max</span>(<span class="n">255</span>)),
+        rule.<span class="n">Field</span>(&amp;f.Email,
+            rule.<span class="n">Required</span>, rule.<span class="n">Email</span>,
+            <span class="t">model</span>.<span class="n">Unique</span>[<span class="t">models.User</span>](),
+        ),
+        rule.<span class="n">Field</span>(&amp;f.Password,
+            rule.<span class="n">Required</span>, rule.<span class="n">Min</span>(<span class="n">8</span>),
+            hash.<span class="n">Password</span>, rule.<span class="n">Confirmed</span>,
+        ),
+    )
+}
+
+<span class="k">func</span> <span class="n">Store</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    form, err := r.<span class="n">Validate</span>[<span class="t">SignUp</span>]()
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    hashed, err := hash.<span class="n">Make</span>(r, form.Password)
+    <span class="k">if</span> err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    user := <span class="t">models.User</span>{Name: form.Name, Email: form.Email, Password: hashed}
+    <span class="k">if</span> err := <span class="t">model</span>.<span class="n">Create</span>(r, &amp;user); err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    <span class="k">if</span> err := auth.<span class="n">Login</span>(r, &amp;user, <span class="k">false</span>); err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    inertia.<span class="n">Flash</span>(r, <span class="s">"success"</span>, <span class="s">"Account created."</span>)
+
+    <span class="k">return</span> web.<span class="n">RedirectRoute</span>(<span class="s">"dashboard"</span>)
+}</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <strong><code>rule.Confirmed</code></strong> compara <code>password</code> con
+                        <code>password_confirmation</code>. La regla <code>hash.Password</code> rechaza contraseñas
+                        demasiado largas para el hash, para que el usuario vea un error de validación y no un
+                        <code>500</code>.
+                    </li>
+                    <li>
+                        <strong><code>model.Unique[models.User]()</code> + <code>lowercase</code></strong> evita
+                        duplicados con distinta capitalización: en SQLite y PostgreSQL la comparación de texto distingue
+                        mayúsculas.
+                    </li>
+                    <li>
+                        <strong><code>hash.Make</code></strong> hashea la contraseña antes de guardarla. El texto plano
+                        nunca llega a la base de datos.
+                    </li>
+                    <li>
+                        <strong><code>auth.Login(r, &amp;user, false)</code></strong> es distinto de
+                        <code>auth.Attempt</code>: aquí el usuario ya existe y no hay credenciales que comprobar, solo se
+                        guarda la sesión.
+                    </li>
+                </ul>
+
+                <h3>Proteger rutas</h3>
+
+                <p>Los dos middleware se reparten las rutas en <code>routes/web.go</code>:</p>
+
+                <pre><code>route.<span class="n">Middleware</span>(auth.<span class="t">RedirectIfAuthenticated</span>{}).<span class="n">Group</span>(<span class="k">func</span>(route *<span class="t">routing.Router</span>) {
+    route.<span class="n">Get</span>(<span class="s">"/login"</span>, sessions.Create).<span class="n">Name</span>(<span class="s">"login"</span>)
+    route.<span class="n">Post</span>(<span class="s">"/login"</span>, sessions.Store)
+    route.<span class="n">Get</span>(<span class="s">"/register"</span>, registrations.Create)
+    route.<span class="n">Post</span>(<span class="s">"/register"</span>, registrations.Store)
+})
+
+route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>{}).<span class="n">Group</span>(<span class="k">func</span>(route *<span class="t">routing.Router</span>) {
+    route.<span class="n">Post</span>(<span class="s">"/logout"</span>, sessions.Destroy)
+
+    route.<span class="n">Resource</span>(<span class="s">"categories"</span>, routing.<span class="t">Resource</span>{
+        Index: categories.Index, Show: categories.Show,
+        Create: categories.Create, Store: categories.Store,
+        Edit: categories.Edit, Update: categories.Update,
+        Destroy: categories.Destroy,
+    })
+    route.<span class="n">Resource</span>(<span class="s">"posts"</span>, routing.<span class="t">Resource</span>{
+        Index: posts.Index, Show: posts.Show,
+        Create: posts.Create, Store: posts.Store,
+        Edit: posts.Edit, Update: posts.Update,
+        Destroy: posts.Destroy,
+    })
+})</code></pre>
+
+                <ul>
+                    <li>
+                        <strong><code>auth.Authenticate</code></strong> deja pasar solo a usuarios logueados. Si llega
+                        un invitado, guarda la URL en la sesión y redirige a la ruta llamada <code>login</code>; si la
+                        petición espera JSON, responde <code>401</code>.
+                    </li>
+                    <li>
+                        <strong><code>auth.RedirectIfAuthenticated</code></strong> hace lo contrario: un usuario que ya
+                        tiene sesión no necesita ver el login y se le manda a <code>dashboard</code> (o
+                        <code>home</code>, o <code>/</code>).
+                    </li>
+                    <li>
+                        <strong>El nombre de la ruta importa.</strong> Si tu página de login no se llama
+                        <code>login</code>, <code>Authenticate</code> no sabe a dónde redirigir al invitado.
+                    </li>
+                </ul>
+
+                <h3>Logout</h3>
+
+                <pre><code><span class="k">func</span> <span class="n">Destroy</span>(r *<span class="t">web.Request</span>) *<span class="t">web.Response</span> {
+    <span class="k">if</span> err := auth.<span class="n">Logout</span>(r); err != <span class="k">nil</span> {
+        <span class="k">return</span> web.<span class="n">Fail</span>(err)
+    }
+
+    inertia.<span class="n">ClearHistory</span>(r)
+
+    <span class="k">return</span> web.<span class="n">Redirect</span>(<span class="s">"/login"</span>)
+}</code></pre>
+
+                <ul>
+                    <li>
+                        <code>auth.Logout(r)</code> vacía la sesión, regenera el ID y el token CSRF, e invalida las
+                        cookies “remember me” de todos los dispositivos.
+                    </li>
+                    <li>
+                        <code>inertia.ClearHistory(r)</code> y <code>EncryptHistory: true</code> en el middleware evitan
+                        que el botón “atrás” del navegador restaure páginas privadas después de salir.
+                    </li>
+                    <li>No hay un objeto global <code>Auth</code>: la sesión vive en la petición.</li>
+                </ul>
+
+                <h3>Compartir el usuario con Inertia</h3>
+
+                <p>
+                    Para que React sepa quién está conectado, la función <code>share</code> de
+                    <code>bootstrap/app.go</code> comparte el usuario en todas las páginas:
+                </p>
+
+                <pre><code><span class="k">func</span> <span class="n">share</span>(r *<span class="t">web.Request</span>) (<span class="t">inertia.Props</span>, <span class="t">error</span>) {
+    <span class="k">return</span> inertia.<span class="t">Props</span>{
+        <span class="s">"name"</span>:   config.<span class="n">From</span>(r).App.Name,
+        <span class="s">"status"</span>: r.<span class="n">Session</span>().<span class="n">Get</span>(<span class="s">"status"</span>),
+        <span class="s">"user"</span>:   r.<span class="n">User</span>[<span class="t">models.User</span>](),
+    }, <span class="k">nil</span>
+}</code></pre>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parte</th>
+                            <th>Qué hace</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>r.User[models.User]()</code></td>
+                            <td>
+                                Pide al guard de sesión el usuario autenticado. Si hay cookie “remember me”, también
+                                puede cargarlo desde ahí.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>*models.User</code></td>
+                            <td>
+                                Devuelve <code>nil</code> para invitados. Es el equivalente a
+                                <code>$request-&gt;user()</code>, que devuelve <code>User|null</code>.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>"user": user</code></td>
+                            <td>
+                                Lo mete en los props compartidos. En React se lee como
+                                <code>usePage&lt;{ user: User | null }&gt;().props.user</code> y se usa para el nav, el
+                                nombre y el botón de logout.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    El JSON no lleva datos sensibles: <code>User</code> marca <code>password</code> y
+                    <code>remember_token</code> con <code>json:"-"</code>. Además, el usuario se carga una sola vez por
+                    petición: <code>r.User</code>, <code>models.CurrentUser</code> y
+                    <code>auth.User</code> comparten la misma instancia.
+                </p>
+
+                <h3>Tabla de autenticación</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Idea</th>
+                            <th>Laravel PHP</th>
+                            <th>Laravel for Go</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Intentar login</td>
+                            <td><code>Auth::attempt($credentials, $remember)</code></td>
+                            <td><code>auth.Attempt(r, email, password, remember)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Login sin comprobar contraseña</td>
+                            <td><code>Auth::login($user)</code></td>
+                            <td><code>auth.Login(r, &amp;user, false)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Logout</td>
+                            <td><code>Auth::logout()</code></td>
+                            <td><code>auth.Logout(r)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Usuario actual</td>
+                            <td><code>$request-&gt;user()</code></td>
+                            <td><code>r.User[models.User]()</code></td>
+                        </tr>
+                        <tr>
+                            <td>Exigir sesión</td>
+                            <td><code>auth</code> middleware</td>
+                            <td><code>auth.Authenticate{}</code></td>
+                        </tr>
+                        <tr>
+                            <td>Solo invitados</td>
+                            <td><code>guest</code> middleware</td>
+                            <td><code>auth.RedirectIfAuthenticated{}</code></td>
+                        </tr>
+                        <tr>
+                            <td>Volver a la URL intentada</td>
+                            <td><code>redirect()-&gt;intended(...)</code></td>
+                            <td><code>auth.RedirectIntendedRoute("dashboard")</code></td>
+                        </tr>
+                        <tr>
+                            <td>Rate limit del login</td>
+                            <td><code>RateLimiter::tooManyAttempts()</code></td>
+                            <td><code>rate.Check</code>, <code>rate.Hit</code>, <code>rate.Clear</code></td>
+                        </tr>
+                        <tr>
+                            <td>Hashear contraseña</td>
+                            <td><code>Hash::make()</code> / <code>bcrypt()</code></td>
+                            <td><code>hash.Make(r, password)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Scaffolding</td>
+                            <td>Breeze / Jetstream / Fortify</td>
+                            <td>Se escribe a mano: handlers + páginas Inertia</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="ok">
+                    <strong>Lo que no cambia:</strong> el guard de sesión, el hash de contraseñas, el “remember me”, el
+                    rate limit y la redirección a la URL intentada funcionan igual que en PHP. Go solo añade tipos
+                    explícitos: <code>*models.User</code>, <code>auth.Authenticate{}</code> y
+                    <code>web.Fail(err)</code>.
+                </div>
+            </section>
+
+            <section id="roles">
+                <h2><span class="num">7</span> Roles y autorización: solo el admin entra al CRUD</h2>
+
+                <p>
+                    La autenticación responde «quién eres»; la autorización responde «qué puedes hacer». En una
+                    aplicación con roles, el CRUD de categorías y posts puede quedar solo para administradores. El rol
+                    vive en la tabla <code>users</code>, se comprueba en un middleware y el rechazo se explica en una
+                    página de Inertia.
+                </p>
+
+                <h3>El rol en la base de datos</h3>
+                <p>
+                    Una migración añade la columna con un valor por defecto. Así los usuarios que ya existen y los
+                    nuevos quedan como <code>regular</code> sin tocar cada inserción:
+                </p>
+
+                <pre><code><span class="k">func</span> <span class="n">addRoleToUsersTable</span>(ctx <span class="t">context.Context</span>) <span class="t">error</span> {
+    <span class="k">return</span> schema.<span class="n">Alter</span>(ctx, <span class="s">"users"</span>, <span class="k">func</span>(table *<span class="t">schema.Blueprint</span>) {
+        table.<span class="n">String</span>(<span class="s">"role"</span>).<span class="n">Default</span>(<span class="s">"regular"</span>)
+    })
+}</code></pre>
+
+                <p>
+                    En el modelo, dos constantes evitan strings sueltos. La etiqueta <code>db:",default"</code> le dice
+                    al framework que la base de datos asigna el valor si se omite al crear:
+                </p>
+
+                <pre><code><span class="k">const</span> (
+    <span class="t">RoleRegular</span> = <span class="s">"regular"</span>
+    <span class="t">RoleAdmin</span>   = <span class="s">"admin"</span>
+)
+
+<span class="k">type</span> <span class="t">User</span> <span class="k">struct</span> {
+    <span class="c">// ...</span>
+    Role <span class="t">string</span> <span class="s">`json:"role" db:",default"`</span>
+    <span class="c">// ...</span>
+}
+
+<span class="k">func</span> (u <span class="t">User</span>) <span class="n">IsAdmin</span>() <span class="t">bool</span> {
+    <span class="k">return</span> u.Role == <span class="t">RoleAdmin</span>
+}</code></pre>
+
+                <p>
+                    El registro no recibe el rol desde el formulario. El handler crea el usuario sin ese campo y la base
+                    de datos aplica <code>regular</code>. Un cliente no puede hacerse admin enviando
+                    <code>role=admin</code>.
+                </p>
+
+                <h3>El middleware que corta el paso</h3>
+
+                <div class="compare">
+                    <div>
+                        <div class="label php">Laravel PHP</div>
+                        <pre><code><span class="c">// app/Http/Middleware/EnsureUserIsAdmin.php</span>
+<span class="k">public function</span> handle(<span class="t">Request</span> $request, <span class="t">Closure</span> $next)
+{
+    <span class="k">if</span> (! $request-&gt;user()?-&gt;isAdmin()) {
+        <span class="k">abort</span>(<span class="n">403</span>);
+    }
+
+    <span class="k">return</span> $next($request);
+}
+
+<span class="c">// routes/web.php</span>
+<span class="t">Route</span>::middleware([<span class="s">'auth'</span>, <span class="s">'admin'</span>])
+    -&gt;<span class="n">group</span>(<span class="k">function</span> () {
+        <span class="t">Route</span>::resource(<span class="s">'categories'</span>, <span class="t">CategoryController</span>::<span class="k">class</span>);
+        <span class="t">Route</span>::resource(<span class="s">'posts'</span>, <span class="t">PostController</span>::<span class="k">class</span>);
+    });</code></pre>
+                    </div>
+                    <div>
+                        <div class="label go">Laravel for Go</div>
+                        <pre><code><span class="c">// admin/admin.go</span>
+<span class="k">type</span> <span class="t">RequireAdmin</span> <span class="k">struct</span>{}
+
+<span class="k">func</span> (<span class="t">RequireAdmin</span>) <span class="n">Handle</span>(r *<span class="t">web.Request</span>, next <span class="t">web.Next</span>) *<span class="t">web.Response</span> {
+    user := r.<span class="n">User</span>[<span class="t">models.User</span>]()
+
+    <span class="k">if</span> user == <span class="k">nil</span> || !user.<span class="n">IsAdmin</span>() {
+        <span class="k">return</span> web.<span class="n">Abort</span>(http.<span class="t">StatusForbidden</span>)
+    }
+
+    <span class="k">return</span> next(r)
+}
+
+<span class="c">// routes/web.go</span>
+route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>{}, admin.<span class="t">RequireAdmin</span>{}).
+    <span class="n">Group</span>(<span class="k">func</span>(route *<span class="t">routing.Router</span>) {
+        route.<span class="n">Resource</span>(<span class="s">"categories"</span>, categoriesResource)
+        route.<span class="n">Resource</span>(<span class="s">"posts"</span>, postsResource)
+    })</code></pre>
+                    </div>
+                </div>
+
+                <ul>
+                    <li>
+                        <strong>El middleware es un tipo con <code>Handle</code></strong>. Recibe la petición y
+                        <code>next</code>; si no llama a <code>next(r)</code>, el handler no se ejecuta. Ese es el corte.
+                    </li>
+                    <li>
+                        <strong>El middleware se ejecuta después de <code>Authenticate</code></strong>: si no hay
+                        sesión, el invitado va al login; si hay sesión pero es regular, recibe <code>403</code>. Por eso
+                        el grupo incluye los dos middleware.
+                    </li>
+                    <li>
+                        <strong>Ocultar enlaces no es autorizar.</strong> El layout esconde «Categories» y «Posts» a los
+                        usuarios regulares, pero la protección real es este middleware: escribir la URL a mano también
+                        devuelve <code>403</code>.
+                    </li>
+                </ul>
+
+                <h3>Una página 403 que explica el motivo</h3>
+                <p>
+                    <code>inertia.Middleware</code> ya recibe <code>ErrorPage: "Error"</code>, así que cualquier error
+                    se renderiza con el componente <code>Error</code> y recibe <code>{ status, message }</code>. Basta
+                    con mirar el estado para dar un mensaje útil:
+                </p>
+
+                <pre><code><span class="k">export default function</span> <span class="n">Error</span>({ error }: <span class="t">Props</span>) {
+    <span class="k">const</span> forbidden = error.status === <span class="n">403</span>;
+
+    <span class="k">return</span> (
+        &lt;<span class="t">main</span>&gt;
+            &lt;<span class="t">h1</span>&gt;{forbidden ? <span class="s">'Admin role required'</span> : <span class="s">'Something went wrong'</span>}&lt;/<span class="t">h1</span>&gt;
+            &lt;<span class="t">p</span>&gt;
+                {forbidden
+                    ? <span class="s">'This area is only available to administrators...'</span>
+                    : error.message}
+            &lt;/<span class="t">p</span>&gt;
+        &lt;/<span class="t">main</span>&gt;
+    );
+}</code></pre>
+
+                <p>
+                    En PHP el equivalente es <code>resources/views/errors/403.blade.php</code>. La diferencia es que
+                    aquí la página es un componente de Inertia: comparte layout, props y navegación con el resto de la
+                    aplicación.
+                </p>
+
+                <h3>Probarlo</h3>
+                <pre><code><span class="k">func</span> <span class="n">TestRegularUsersCannotManageContent</span>(t *<span class="t">testing.T</span>) {
+    client := tests.<span class="n">New</span>(t)
+    user := client.<span class="n">Create</span>(factories.User)
+
+    client.<span class="n">ActingAs</span>(&amp;user).
+        <span class="n">Get</span>(<span class="s">"/categories"</span>).
+        <span class="n">AssertForbidden</span>()
+}</code></pre>
+
+                <p>
+                    Para el caso contrario, crea un admin con el factory:
+                    <code>client.Create(factories.User, func(u *models.User) { u.Role = models.RoleAdmin })</code>. Los
+                    tests del CRUD lo usan, y los tests de autenticación comprueban que el registro crea
+                    <code>regular</code>.
+                </p>
+
+                <div class="ok">
+                    <strong>Lo que no cambia:</strong> el rol es un dato más del usuario, la autorización se decide en
+                    el servidor y el <code>403</code> tiene su propia página. Go añade un middleware explícito y
+                    <code>web.Abort(403)</code>; PHP añade <code>Gate</code> y <code>Policy</code> para reglas más
+                    finas.
+                </div>
+            </section>
+
+            <section id="funciones">
+                <h2><span class="num">8</span> Funciones concretas, sin macros</h2>
+
+                <p>
+                    Go no tiene macros ni generación de código en tiempo de compilación al estilo de Rust. Todo son
+                    funciones normales. El compilador comprueba los nombres de funciones y los tipos, pero los nombres de
+                    rutas y columnas son strings que se validan en ejecución.
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PHP</th>
+                            <th>Go</th>
+                            <th>Qué comprueba</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>Category::create($data)</code></td>
+                            <td><code>model.Create(r, &amp;category)</code></td>
+                            <td>que los tipos cuadren; las columnas existen por el struct del modelo</td>
+                        </tr>
+                        <tr>
+                            <td><code>$category-&gt;update($data)</code></td>
+                            <td><code>model.Save(r, &amp;category)</code></td>
+                            <td>lo mismo; el modelo debe ser un puntero</td>
+                        </tr>
+                        <tr>
+                            <td><code>redirect()-&gt;route('categories.show', $c)</code></td>
+                            <td><code>web.RedirectRoute("categories.show", "category", &amp;category)</code></td>
+                            <td>la función existe; el nombre de la ruta se resuelve al ejecutar</td>
+                        </tr>
+                        <tr>
+                            <td><code>['category' =&gt; $category]</code></td>
+                            <td><code>inertia.Props{"category": category}</code></td>
+                            <td>nada especial; es un mapa con clave string</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    En <code>web.RedirectRoute</code> el <code>&amp;</code> significa «pasar la dirección del modelo»
+                    para que la función pueda leer su clave. En PHP los objetos se pasan por referencia sin pensarlo; en
+                    Go hay que decir <code>&amp;</code> explícitamente cuando la función espera un puntero.
+                </p>
+            </section>
+
+            <section id="tabla">
+                <h2><span class="num">9</span> Tabla de equivalencias</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Idea</th>
+                            <th>Laravel PHP</th>
+                            <th>Laravel for Go</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Acción</td>
+                            <td><code>public function index()</code></td>
+                            <td><code>func Index(r *web.Request) *web.Response</code></td>
+                        </tr>
+                        <tr>
+                            <td>Éxito</td>
+                            <td><code>return $x;</code></td>
+                            <td><code>return inertia.Render(...)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Fallo</td>
+                            <td><code>throw</code> / excepción</td>
+                            <td><code>return web.Fail(err)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Esperar E/S</td>
+                            <td>implícito</td>
+                            <td>también implícito: el handler es secuencial</td>
+                        </tr>
+                        <tr>
+                            <td>Validar</td>
+                            <td><code>$request-&gt;validate([...])</code></td>
+                            <td>struct con método <code>Rules()</code></td>
+                        </tr>
+                        <tr>
+                            <td>Lista blanca de campos</td>
+                            <td><code>$fillable</code></td>
+                            <td>struct de entrada + copia explícita al modelo</td>
+                        </tr>
+                        <tr>
+                            <td>Regla única al editar</td>
+                            <td><code>unique(...)-&gt;ignore($id)</code></td>
+                            <td><code>model.Unique[models.Post]().Ignore(post)</code></td>
+                        </tr>
+                        <tr>
+                            <td>Respuesta</td>
+                            <td><code>Inertia::render('X', [...])</code></td>
+                            <td><code>inertia.Render("X", inertia.Props{...})</code></td>
+                        </tr>
+                        <tr>
+                            <td>Redirección</td>
+                            <td><code>redirect()-&gt;route('x.show', $m)</code></td>
+                            <td><code>web.RedirectRoute("x.show", "x", &amp;m)</code></td>
+                        </tr>
+                        <tr>
+                            <td>404 del binding</td>
+                            <td>automático con type-hint</td>
+                            <td><code>model.FromRoute[T](r, "x")</code> devuelve el 404</td>
+                        </tr>
+                        <tr>
+                            <td>Rutas CRUD</td>
+                            <td><code>Route::resource('categories', ...)</code></td>
+                            <td><code>route.Resource("categories", routing.Resource{...})</code></td>
+                        </tr>
+                        <tr>
+                            <td>Usuario actual</td>
+                            <td><code>$request-&gt;user()</code></td>
+                            <td><code>r.User[models.User]()</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="errores">
+                <h2><span class="num">10</span> Errores típicos al empezar</h2>
+
+                <ol>
+                    <li>
+                        <strong>Olvidar <code>return</code> antes de <code>web.Fail(err)</code>.</strong> La función debe
+                        devolver <code>*web.Response</code>; si no retornas, sigues ejecutando el camino feliz con datos
+                        inválidos.
+                    </li>
+                    <li>
+                        <strong>Validar directamente en el modelo.</strong> <code>r.Validate[models.Post]()</code> abre
+                        la puerta a mass assignment. Usa un struct de entrada y copia solo los campos permitidos.
+                    </li>
+                    <li>
+                        <strong>Pasar <code>context.Background()</code> en vez de <code>r</code>.</strong> Pierdes el
+                        scope de la petición, los timeouts y la cancelación. Pasa <code>r</code> a
+                        <code>Get</code>, <code>First</code>, <code>model.Create</code>, etc.
+                    </li>
+                    <li>
+                        <strong>Declarar nullable como <code>string</code>.</strong> Si la columna permite
+                        <code>NULL</code>, el campo del modelo debe ser <code>*string</code> (o <code>*time.Time</code>).
+                        Con un <code>string</code> el escaneo falla o pierdes el <code>NULL</code>.
+                    </li>
+                    <li>
+                        <strong>Olvidar <code>Ignore</code> al actualizar.</strong> Sin
+                        <code>model.Unique[T]().Ignore(modelo)</code>, la propia fila cuenta como duplicada y la
+                        validación falla siempre.
+                    </li>
+                    <li>
+                        <strong>Usar otro nombre de parámetro de ruta.</strong> <code>{category}</code> se lee con
+                        <code>model.FromRoute[models.Category](r, "category")</code>. Si escribes
+                        <code>"categoria"</code>, la búsqueda no encuentra la clave.
+                    </li>
+                    <li>
+                        <strong>Pasar el modelo por valor cuando se modifica.</strong> <code>model.Save</code> y
+                        <code>model.Delete</code> reciben un puntero (<code>&amp;category</code>). Un valor copiado no
+                        actualiza la fila.
+                    </li>
+                    <li>
+                        <strong>Ignorar errores con <code>_</code>.</strong> El compilador no te obliga a comprobarlos.
+                        Devuélvelos con <code>web.Fail(err)</code> salvo que haya una razón real para descartarlos.
+                    </li>
+                    <li>
+                        <strong>Usar <code>$</code> o <code>;</code> por costumbre.</strong> En Go no hay <code>$</code>:
+                        variables con <code>:=</code> o <code>var</code>, tipos después del nombre y sin punto y coma al
+                        final de la línea.
+                    </li>
+                </ol>
+
+                <div class="ok">
+                    <strong>Lo que no cambia:</strong> las siete acciones, los nombres de las rutas, las reglas de
+                    validación, el route model binding, los props de Inertia y el hecho de que el handler debe ser
+                    corto. Go añade comprobación de tipos y errores explícitos, pero también te avisa de muchos fallos
+                    antes de abrir el navegador.
+                </div>
+            </section>
+
+            <footer>
+                Documento generado para el proyecto <code>testgo</code>. Ejemplos base:
+                <code>handlers/categories/categories.go</code> y <code>handlers/posts/posts.go</code>; los
+                fragmentos de autenticación y autorización siguen la documentación de Laravel for Go. Para abrirlo:
+                <code>xdg-open laravel-go-vs-php.html</code>.
+            </footer>
+        </div>
+    </body>
+</html>

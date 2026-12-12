@@ -12,12 +12,20 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <Link href="/" className="font-semibold tracking-tight">
                         Laravel Go
                     </Link>
-                    <Link
-                        href="/categories"
-                        className="rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                    >
-                        Categorías
-                    </Link>
+                    <div className="flex items-center gap-1">
+                        <Link
+                            href="/posts"
+                            className="rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                        >
+                            Posts
+                        </Link>
+                        <Link
+                            href="/categories"
+                            className="rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                        >
+                            Categorías
+                        </Link>
+                    </div>
                 </nav>
             </header>
 
