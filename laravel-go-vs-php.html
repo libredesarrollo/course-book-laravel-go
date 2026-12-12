@@ -389,8 +389,7 @@
                     </li>
                     <li>
                         <strong>Los errores son valores, no excepciones.</strong> Cada operación que puede fallar
-                        devuelve un <code>error</code> como último valor. Lo compruebas con
-                        <code>if err != nil</code>.
+                        devuelve un <code>error</code> como último valor. Lo compruebas con <code>if err != nil</code>.
                     </li>
                     <li>
                         <strong>Pasa <code>r</code> como contexto.</strong> <code>*web.Request</code> implementa
@@ -416,8 +415,8 @@
                 </p>
 
                 <p>
-                    Todos los handlers tienen la misma forma: <code>func Acción(r *web.Request) *web.Response</code>.
-                    El éxito es un <code>return</code> normal; el fallo es <code>return web.Fail(err)</code>.
+                    Todos los handlers tienen la misma forma: <code>func Acción(r *web.Request) *web.Response</code>. El
+                    éxito es un <code>return</code> normal; el fallo es <code>return web.Fail(err)</code>.
                     <code>web.Fail</code> convierte el error en la respuesta correcta: redirección atrás con errores
                     para un formulario, <code>422</code> para JSON, <code>404</code> para un modelo ausente o
                     <code>500</code> para un fallo inesperado.
@@ -530,8 +529,8 @@
                 <p>
                     En PHP lo normal es un <code>FormRequest</code> aparte o un
                     <code>$request-&gt;validate([...])</code> dentro del método. En Laravel for Go la validación es un
-                    <strong>struct tipado con un método <code>Rules</code></strong>, declarado en el mismo archivo del
-                    handler.
+                    <strong>struct tipado con un método <code>Rules</code></strong
+                    >, declarado en el mismo archivo del handler.
                 </p>
 
                 <div class="compare">
@@ -589,7 +588,8 @@
                 <h3>Qué gana el struct</h3>
                 <ul>
                     <li>
-                        <strong>Los nombres se comprueban al compilar.</strong> <code>rule.Field(&amp;f.Title, ...)</code>
+                        <strong>Los nombres se comprueban al compilar.</strong>
+                        <code>rule.Field(&amp;f.Title, ...)</code>
                         no compila si el campo no existe. Un typo en el nombre del campo se detecta antes de arrancar.
                     </li>
                     <li>
@@ -677,8 +677,8 @@
                     </li>
                     <li>
                         De <code>r</code> salen también el usuario autenticado (<code>r.User[models.User]()</code> o
-                        <code>models.CurrentUser(r)</code>), la validación (<code>r.Validate[T]()</code>), los filtros de
-                        query (<code>r.Query[T]()</code>) y los servicios (<code>services.From(r)</code>).
+                        <code>models.CurrentUser(r)</code>), la validación (<code>r.Validate[T]()</code>), los filtros
+                        de query (<code>r.Query[T]()</code>) y los servicios (<code>services.From(r)</code>).
                     </li>
                     <li>No hay <code>$request</code> ni argumentos inyectados: pides solo lo que necesitas.</li>
                 </ul>
@@ -692,8 +692,8 @@
                     <code>make:auth</code>. Lo que sí existe es el guard de sesión, el modelo <code>User</code> con
                     <code>auth.Authenticatable</code>, los middleware <code>auth.Authenticate</code> y
                     <code>auth.RedirectIfAuthenticated</code>, y las funciones <code>auth.Attempt</code>,
-                    <code>auth.Login</code> y <code>auth.Logout</code>. Las rutas y las pantallas las escribes tú,
-                    igual que el CRUD.
+                    <code>auth.Login</code> y <code>auth.Logout</code>. Las rutas y las pantallas las escribes tú, igual
+                    que el CRUD.
                 </p>
 
                 <h3>El guard ya está registrado</h3>
@@ -710,8 +710,8 @@
 
                 <p>
                     <code>User</code> implementa <code>auth.Authenticatable</code> y la tabla ya tiene
-                    <code>password</code> y <code>remember_token</code>, así que no hay que crear nada para empezar.
-                    La sesión se guarda según <code>SESSION_DRIVER</code>.
+                    <code>password</code> y <code>remember_token</code>, así que no hay que crear nada para empezar. La
+                    sesión se guarda según <code>SESSION_DRIVER</code>.
                 </p>
 
                 <h3>Login</h3>
@@ -893,8 +893,8 @@
                     </li>
                     <li>
                         <strong><code>auth.Login(r, &amp;user, false)</code></strong> es distinto de
-                        <code>auth.Attempt</code>: aquí el usuario ya existe y no hay credenciales que comprobar, solo se
-                        guarda la sesión.
+                        <code>auth.Attempt</code>: aquí el usuario ya existe y no hay credenciales que comprobar, solo
+                        se guarda la sesión.
                     </li>
                 </ul>
 
@@ -1018,8 +1018,8 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
                 <p>
                     El JSON no lleva datos sensibles: <code>User</code> marca <code>password</code> y
                     <code>remember_token</code> con <code>json:"-"</code>. Además, el usuario se carga una sola vez por
-                    petición: <code>r.User</code>, <code>models.CurrentUser</code> y
-                    <code>auth.User</code> comparten la misma instancia.
+                    petición: <code>r.User</code>, <code>models.CurrentUser</code> y <code>auth.User</code> comparten la
+                    misma instancia.
                 </p>
 
                 <h3>Tabla de autenticación</h3>
@@ -1190,13 +1190,14 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
 
                 <ul>
                     <li>
-                        <strong>El middleware es un tipo con <code>Handle</code></strong>. Recibe la petición y
-                        <code>next</code>; si no llama a <code>next(r)</code>, el handler no se ejecuta. Ese es el corte.
+                        <strong>El middleware es un tipo con <code>Handle</code></strong
+                        >. Recibe la petición y <code>next</code>; si no llama a <code>next(r)</code>, el handler no se
+                        ejecuta. Ese es el corte.
                     </li>
                     <li>
-                        <strong>El middleware se ejecuta después de <code>Authenticate</code></strong>: si no hay
-                        sesión, el invitado va al login; si hay sesión pero es regular, recibe <code>403</code>. Por eso
-                        el grupo incluye los dos middleware.
+                        <strong>El middleware se ejecuta después de <code>Authenticate</code></strong
+                        >: si no hay sesión, el invitado va al login; si hay sesión pero es regular, recibe
+                        <code>403</code>. Por eso el grupo incluye los dos middleware.
                     </li>
                     <li>
                         <strong>Ocultar enlaces no es autorizar.</strong> El layout esconde «Categories» y «Posts» a los
@@ -1263,8 +1264,8 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
 
                 <p>
                     Go no tiene macros ni generación de código en tiempo de compilación al estilo de Rust. Todo son
-                    funciones normales. El compilador comprueba los nombres de funciones y los tipos, pero los nombres de
-                    rutas y columnas son strings que se validan en ejecución.
+                    funciones normales. El compilador comprueba los nombres de funciones y los tipos, pero los nombres
+                    de rutas y columnas son strings que se validan en ejecución.
                 </p>
 
                 <table>
@@ -1387,9 +1388,9 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
 
                 <ol>
                     <li>
-                        <strong>Olvidar <code>return</code> antes de <code>web.Fail(err)</code>.</strong> La función debe
-                        devolver <code>*web.Response</code>; si no retornas, sigues ejecutando el camino feliz con datos
-                        inválidos.
+                        <strong>Olvidar <code>return</code> antes de <code>web.Fail(err)</code>.</strong> La función
+                        debe devolver <code>*web.Response</code>; si no retornas, sigues ejecutando el camino feliz con
+                        datos inválidos.
                     </li>
                     <li>
                         <strong>Validar directamente en el modelo.</strong> <code>r.Validate[models.Post]()</code> abre
@@ -1397,13 +1398,14 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
                     </li>
                     <li>
                         <strong>Pasar <code>context.Background()</code> en vez de <code>r</code>.</strong> Pierdes el
-                        scope de la petición, los timeouts y la cancelación. Pasa <code>r</code> a
-                        <code>Get</code>, <code>First</code>, <code>model.Create</code>, etc.
+                        scope de la petición, los timeouts y la cancelación. Pasa <code>r</code> a <code>Get</code>,
+                        <code>First</code>, <code>model.Create</code>, etc.
                     </li>
                     <li>
                         <strong>Declarar nullable como <code>string</code>.</strong> Si la columna permite
-                        <code>NULL</code>, el campo del modelo debe ser <code>*string</code> (o <code>*time.Time</code>).
-                        Con un <code>string</code> el escaneo falla o pierdes el <code>NULL</code>.
+                        <code>NULL</code>, el campo del modelo debe ser <code>*string</code> (o
+                        <code>*time.Time</code>). Con un <code>string</code> el escaneo falla o pierdes el
+                        <code>NULL</code>.
                     </li>
                     <li>
                         <strong>Olvidar <code>Ignore</code> al actualizar.</strong> Sin
@@ -1425,9 +1427,9 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
                         Devuélvelos con <code>web.Fail(err)</code> salvo que haya una razón real para descartarlos.
                     </li>
                     <li>
-                        <strong>Usar <code>$</code> o <code>;</code> por costumbre.</strong> En Go no hay <code>$</code>:
-                        variables con <code>:=</code> o <code>var</code>, tipos después del nombre y sin punto y coma al
-                        final de la línea.
+                        <strong>Usar <code>$</code> o <code>;</code> por costumbre.</strong> En Go no hay
+                        <code>$</code>: variables con <code>:=</code> o <code>var</code>, tipos después del nombre y sin
+                        punto y coma al final de la línea.
                     </li>
                 </ol>
 
@@ -1441,8 +1443,8 @@ route.<span class="n">Middleware</span>(auth.<span class="t">Authenticate</span>
 
             <footer>
                 Documento generado para el proyecto <code>testgo</code>. Ejemplos base:
-                <code>handlers/categories/categories.go</code> y <code>handlers/posts/posts.go</code>; los
-                fragmentos de autenticación y autorización siguen la documentación de Laravel for Go. Para abrirlo:
+                <code>handlers/categories/categories.go</code> y <code>handlers/posts/posts.go</code>; los fragmentos de
+                autenticación y autorización siguen la documentación de Laravel for Go. Para abrirlo:
                 <code>xdg-open laravel-go-vs-php.html</code>.
             </footer>
         </div>

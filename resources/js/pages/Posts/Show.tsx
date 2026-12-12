@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 
+import { Button, ButtonLink } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
 import type { Post } from '../../types/post';
 
@@ -48,26 +49,23 @@ export default function Show({ post }: { post: Post }) {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1">
-                    <Link
-                        href={`/posts/${post.id}/edit`}
-                        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
-                    >
+                <div className="flex items-center gap-2">
+                    <ButtonLink href={`/posts/${post.id}/edit`} variant="primary">
                         Editar
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={destroy}
-                        className="rounded-md px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
-                    >
+                    </ButtonLink>
+                    <Button variant="danger" onClick={destroy}>
                         Eliminar
-                    </button>
+                    </Button>
                 </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">
                 <article className="rounded-lg border border-gray-200 bg-white p-6 text-sm leading-relaxed whitespace-pre-line lg:col-span-2 dark:border-gray-800 dark:bg-gray-900">
-                    {post.description ? post.description : <span className="text-gray-500 dark:text-gray-400">Sin descripción.</span>}
+                    {post.description ? (
+                        post.description
+                    ) : (
+                        <span className="text-gray-500 dark:text-gray-400">Sin descripción.</span>
+                    )}
                 </article>
 
                 <dl className="space-y-4 rounded-lg border border-gray-200 bg-white p-6 text-sm dark:border-gray-800 dark:bg-gray-900">

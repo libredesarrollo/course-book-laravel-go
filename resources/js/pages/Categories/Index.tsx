@@ -1,5 +1,6 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 
+import { Button, ButtonLink, Table, TableWrapper, Td, Th } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
 import type { Category } from '../../types/category';
 
@@ -20,69 +21,67 @@ export default function Index({ categories }: { categories: Category[] }) {
                     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Administra las categorías del blog.</p>
                 </div>
 
-                <Link
-                    href="/categories/create"
-                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
-                >
+                <ButtonLink href="/categories/create" variant="primary">
                     Nueva categoría
-                </Link>
+                </ButtonLink>
             </div>
 
             {categories.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-900">
                     <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay categorías registradas.</p>
-                    <Link
-                        href="/categories/create"
-                        className="mt-3 inline-block text-sm font-medium text-gray-900 underline underline-offset-4 dark:text-gray-100"
-                    >
+                    <ButtonLink href="/categories/create" variant="primary" className="mt-4">
                         Crear la primera categoría
-                    </Link>
+                    </ButtonLink>
                 </div>
             ) : (
-                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-                    <table className="min-w-full divide-y divide-gray-200 text-sm dark:divide-gray-800">
-                        <thead className="bg-gray-50 text-left text-xs font-medium tracking-wide text-gray-500 uppercase dark:bg-gray-950 dark:text-gray-400">
+                <TableWrapper>
+                    <Table>
+                        <thead>
                             <tr>
-                                <th className="px-6 py-3">Título</th>
-                                <th className="px-6 py-3">Slug</th>
-                                <th className="px-6 py-3">Posts</th>
-                                <th className="px-6 py-3 text-right">Acciones</th>
+                                <Th>Título</Th>
+                                <Th>Slug</Th>
+                                <Th>Posts</Th>
+                                <Th className="text-right">Acciones</Th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                        <tbody>
                             {categories.map((category) => (
-                                <tr key={category.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                                    <td className="px-6 py-4 font-medium">{category.title}</td>
-                                    <td className="px-6 py-4 font-mono text-xs text-gray-500 dark:text-gray-400">{category.slug}</td>
-                                    <td className="px-6 py-4 text-gray-500 dark:text-gray-400">{category.posts_count ?? 0}</td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center justify-end gap-1">
-                                            <Link
+                                <tr key={category.id}>
+                                    <Td className="font-medium">{category.title}</Td>
+                                    <Td className="font-mono text-xs text-gray-500 dark:text-gray-400">
+                                        {category.slug}
+                                    </Td>
+                                    <Td className="text-gray-500 dark:text-gray-400">{category.posts_count ?? 0}</Td>
+                                    <Td>
+                                        <div className="flex items-center justify-end gap-2">
+                                            <ButtonLink
                                                 href={`/categories/${category.id}`}
-                                                className="rounded-md px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                                variant="secondary"
+                                                className="btn-sm"
                                             >
                                                 Ver
-                                            </Link>
-                                            <Link
+                                            </ButtonLink>
+                                            <ButtonLink
                                                 href={`/categories/${category.id}/edit`}
-                                                className="rounded-md px-3 py-1.5 text-sm text-gray-700 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                                variant="primary"
+                                                className="btn-sm"
                                             >
                                                 Editar
-                                            </Link>
-                                            <button
-                                                type="button"
+                                            </ButtonLink>
+                                            <Button
+                                                variant="danger"
+                                                className="btn-sm"
                                                 onClick={() => destroy(category)}
-                                                className="rounded-md px-3 py-1.5 text-sm text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
                                             >
                                                 Eliminar
-                                            </button>
+                                            </Button>
                                         </div>
-                                    </td>
+                                    </Td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
-                </div>
+                    </Table>
+                </TableWrapper>
             )}
         </AppLayout>
     );

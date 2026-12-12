@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 
+import { Button, ButtonLink } from '../../components/ui';
 import AppLayout from '../../layouts/AppLayout';
 import type { Category } from '../../types/category';
 
@@ -28,20 +29,13 @@ export default function Show({ category }: { category: Category }) {
                     <p className="mt-1 font-mono text-sm text-gray-500 dark:text-gray-400">{category.slug}</p>
                 </div>
 
-                <div className="flex items-center gap-1">
-                    <Link
-                        href={`/categories/${category.id}/edit`}
-                        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
-                    >
+                <div className="flex items-center gap-2">
+                    <ButtonLink href={`/categories/${category.id}/edit`} variant="primary">
                         Editar
-                    </Link>
-                    <button
-                        type="button"
-                        onClick={destroy}
-                        className="rounded-md px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
-                    >
+                    </ButtonLink>
+                    <Button variant="danger" onClick={destroy}>
                         Eliminar
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -67,14 +61,18 @@ export default function Show({ category }: { category: Category }) {
                     </h2>
 
                     {posts.length === 0 ? (
-                        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">Esta categoría todavía no tiene posts.</p>
+                        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+                            Esta categoría todavía no tiene posts.
+                        </p>
                     ) : (
                         <ul className="mt-4 divide-y divide-gray-200 dark:divide-gray-800">
                             {posts.map((post) => (
                                 <li key={post.id} className="flex items-center justify-between gap-4 py-3">
                                     <div>
                                         <p className="font-medium">{post.title}</p>
-                                        <p className="font-mono text-xs text-gray-500 dark:text-gray-400">{post.slug}</p>
+                                        <p className="font-mono text-xs text-gray-500 dark:text-gray-400">
+                                            {post.slug}
+                                        </p>
                                     </div>
                                     <span
                                         className={`rounded-full px-2.5 py-1 text-xs font-medium ${

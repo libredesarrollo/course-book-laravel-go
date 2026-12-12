@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
+import { Button, ButtonLink, Input, Label, Select, Textarea } from '../../components/ui';
 import type { Category } from '../../types/category';
 import type { Post } from '../../types/post';
 
@@ -10,9 +11,6 @@ interface Props {
     initialValues?: Post;
     submitLabel: string;
 }
-
-const inputClasses =
-    'mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:focus:border-gray-300 dark:focus:ring-gray-300';
 
 export default function PostForm({ action, method, categories, initialValues, submitLabel }: Props) {
     return (
@@ -30,15 +28,12 @@ export default function PostForm({ action, method, categories, initialValues, su
                     )}
 
                     <div>
-                        <label htmlFor="category_id" className="text-sm font-medium">
-                            Categoría
-                        </label>
-                        <select
+                        <Label htmlFor="category_id">Categoría</Label>
+                        <Select
                             id="category_id"
                             name="category_id"
                             defaultValue={initialValues?.category_id ?? ''}
                             required
-                            className={inputClasses}
                         >
                             <option value="" disabled>
                                 Selecciona una categoría
@@ -48,83 +43,61 @@ export default function PostForm({ action, method, categories, initialValues, su
                                     {category.title}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                         {errors.category_id && (
                             <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.category_id}</p>
                         )}
                     </div>
 
                     <div>
-                        <label htmlFor="title" className="text-sm font-medium">
-                            Título
-                        </label>
-                        <input
+                        <Label htmlFor="title">Título</Label>
+                        <Input
                             id="title"
                             name="title"
                             type="text"
                             defaultValue={initialValues?.title}
                             required
                             autoFocus
-                            className={inputClasses}
                         />
                         {errors.title && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.title}</p>}
                     </div>
 
                     <div>
-                        <label htmlFor="slug" className="text-sm font-medium">
-                            Slug
-                        </label>
-                        <input
-                            id="slug"
-                            name="slug"
-                            type="text"
-                            defaultValue={initialValues?.slug}
-                            required
-                            className={inputClasses}
-                        />
+                        <Label htmlFor="slug">Slug</Label>
+                        <Input id="slug" name="slug" type="text" defaultValue={initialValues?.slug} required />
                         {errors.slug && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.slug}</p>}
                     </div>
 
                     <div>
-                        <label htmlFor="description" className="text-sm font-medium">
-                            Descripción
-                        </label>
-                        <textarea
+                        <Label htmlFor="description">Descripción</Label>
+                        <Textarea
                             id="description"
                             name="description"
                             rows={5}
                             defaultValue={initialValues?.description ?? ''}
-                            className={inputClasses}
                         />
                         {errors.description && (
                             <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.description}</p>
                         )}
                     </div>
 
-                    <label className="flex items-center gap-2 text-sm font-medium">
+                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
                         <input
                             type="checkbox"
                             name="posted"
                             defaultChecked={initialValues?.posted}
-                            className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 dark:border-gray-700"
+                            className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-600 dark:border-gray-700"
                         />
                         Publicado
                     </label>
 
                     <div className="flex items-center gap-3">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-700 disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
-                        >
+                        <Button type="submit" variant="success" disabled={processing}>
                             {processing ? 'Guardando...' : submitLabel}
-                        </button>
-                        <Link
-                            href="/posts"
-                            className="rounded-md px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                        >
+                        </Button>
+                        <ButtonLink href="/posts" variant="secondary">
                             Cancelar
-                        </Link>
+                        </ButtonLink>
                     </div>
                 </>
             )}
