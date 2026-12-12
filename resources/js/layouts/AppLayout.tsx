@@ -1,8 +1,12 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { Button, ButtonLink } from '../components/ui';
+import type { SharedProps } from '../types/auth';
+
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { flash } = usePage();
+    const { props, flash } = usePage<SharedProps>();
+    const user = props.auth.user;
     const toast = flash.toast;
 
     return (
@@ -25,6 +29,38 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         >
                             Categorías
                         </Link>
+
+                        {user ? (
+                            <div className="ml-2 flex items-center gap-2">
+                                <Link
+                                    href="/dashboard"
+                                    className="text-sm font-medium text-gray-700 transition hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                                >
+                                    {user.name}
+                                </Link>
+                                <Form action="/logout" method="post">
+                                    {({ processing }) => (
+                                        <Button
+                                            type="submit"
+                                            variant="secondary"
+                                            className="btn-sm"
+                                            disabled={processing}
+                                        >
+                                            {processing ? 'Saliendo...' : 'Salir'}
+                                        </Button>
+                                    )}
+                                </Form>
+                            </div>
+                        ) : (
+                            <div className="ml-2 flex items-center gap-2">
+                                <ButtonLink href="/login" variant="secondary" className="btn-sm">
+                                    Entrar
+                                </ButtonLink>
+                                <ButtonLink href="/register" variant="primary" className="btn-sm">
+                                    Registrarse
+                                </ButtonLink>
+                            </div>
+                        )}
                     </div>
                 </nav>
             </header>
