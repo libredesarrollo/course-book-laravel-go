@@ -9,5 +9,6 @@ type Category struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 
-	Posts []Post `json:"posts,omitzero" model:"has_many"`
+	Posts      []Post `json:"posts,omitzero" model:"has_many"`
+	PostsCount *int   `json:"posts_count,omitzero" model:"count"`
 }
