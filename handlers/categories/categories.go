@@ -70,6 +70,10 @@ func Edit(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
+	// model.FromRoute[models.Category](...) lee el parámetro "category" 
+	// de la petición r (por ejemplo, 5) y busca esa Category en la base de datos.
+
+	// los corchetes [] justo después del nombre de una función (FromRoute[models.Post]) son parámetros de tipo (type parameters) de una función genérica.
 	category, err := model.FromRoute[models.Category](r, "category")
 	if err != nil {
 		return web.Fail(err)
