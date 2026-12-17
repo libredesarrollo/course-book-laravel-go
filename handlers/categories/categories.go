@@ -1,6 +1,9 @@
 package categories
 
 import (
+	"fmt"
+	"log"
+
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -41,6 +44,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// Imprime en consola / log
+	fmt.Println("posts:", form)
+	log.Printf("total posts: %d", form)
+
 	category := models.Category{Title: form.Title, Slug: form.Slug}
 	if err := model.Create(r, &category); err != nil {
 		return web.Fail(err)
@@ -70,7 +77,7 @@ func Edit(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	// model.FromRoute[models.Category](...) lee el parámetro "category" 
+	// model.FromRoute[models.Category](...) lee el parámetro "category"
 	// de la petición r (por ejemplo, 5) y busca esa Category en la base de datos.
 
 	// los corchetes [] justo después del nombre de una función (FromRoute[models.Post]) son parámetros de tipo (type parameters) de una función genérica.
