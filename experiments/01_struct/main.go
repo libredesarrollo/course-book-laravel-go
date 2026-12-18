@@ -5,12 +5,12 @@ import (
 	"fmt"
 )
 
-// SIN COPILAR
+// SIN COMPILAR
 // go.mod no es el archivo compilado; es un archivo de texto plano que define el
 // nombre del módulo, la versión de Go y sus dependencias
 // (equivalente al Cargo.toml en Rust o al composer.json en PHP).
 
-// go mod init 01_struct.go
+// go mod init main.go
 
 // go run .
 
