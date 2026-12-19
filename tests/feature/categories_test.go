@@ -19,8 +19,8 @@ func TestCategoriesCanBeCreated(t *testing.T) {
 	client.Get("/categories").
 		AssertOK().
 		AssertInertia("Categories/Index").
-		AssertProp("categories.0.title", "Go").
-		AssertProp("categories.0.slug", "go")
+		AssertProp("categories.data.0.title", "Go").
+		AssertProp("categories.data.0.slug", "go")
 }
 
 func TestCategoriesRequireATitleAndSlug(t *testing.T) {
@@ -64,4 +64,35 @@ func TestCategoriesCanBeDeleted(t *testing.T) {
 		AssertRedirect("/categories")
 
 	client.Get(fmt.Sprintf("/categories/%d", category.ID)).AssertNotFound()
+}
+
+func TestCategoriesCanBeFilteredAndSorted(t *testing.T) {
+	client := tests.New(t)
+	alpha := client.Create(factories.Category, func(c *models.Category) {
+		c.Title = "Alpha"
+		c.Slug = "alpha"
+	})
+	client.Create(factories.Category, func(c *models.Category) {
+		c.Title = "Beta"
+		c.Slug = "beta"
+	})
+	client.Create(factories.Post, func(p *models.Post) {
+		p.CategoryID = alpha.ID
+		p.Slug = "alpha-post"
+	})
+
+	client.Get("/categories?search=alpha").
+		AssertOK().
+		AssertInertia("Categories/Index").
+		AssertProp("categories.total", 1).
+		AssertProp("categories.data.0.title", "Alpha")
+
+	client.Get("/categories?sortColumn=title&sortDirection=asc").
+		AssertOK().
+		AssertProp("categories.data.0.title", "Alpha")
+
+	client.Get("/categories?sortColumn=posts_count&sortDirection=desc").
+		AssertOK().
+		AssertProp("categories.data.0.title", "Alpha").
+		AssertProp("categories.data.0.posts_count", 1)
 }

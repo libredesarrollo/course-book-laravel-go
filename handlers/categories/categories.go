@@ -1,9 +1,9 @@
 package categories
 
 import (
-	"fmt"
-	"log"
+	"cmp"
 
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -12,6 +12,8 @@ import (
 
 	"app/models"
 )
+
+const perPage = 15
 
 type StoreCategory struct {
 	Title string `json:"title"`
@@ -25,13 +27,70 @@ func (f *StoreCategory) Rules() validation.Rules {
 	)
 }
 
+type IndexFilters struct {
+	Search        string `json:"search"`
+	SortColumn    string `json:"sortColumn"`
+	SortDirection string `json:"sortDirection"`
+}
+
+var categorySortColumns = map[string]string{
+	"id":          "id",
+	"title":       "title",
+	"slug":        "slug",
+	"created_at":  "created_at",
+	"posts_count": "posts_count",
+}
+
 func Index(r *web.Request) *web.Response {
-	categories, err := model.Query[models.Category]().WithCount("posts").OrderBy("title").Get(r)
+	filters := IndexFilters{SortColumn: "id", SortDirection: "desc"}
+	if err := r.QueryInto(&filters); err != nil {
+		return web.Fail(err)
+	}
+
+	direction, err := db.ParseDirection(cmp.Or(filters.SortDirection, "desc"))
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Categories/Index", inertia.Props{"categories": categories})
+	column, allowed := categorySortColumns[filters.SortColumn]
+	if !allowed {
+		column = "id"
+	}
+
+	query := model.Query[models.Category]().
+		WithCount("posts").
+		When(filters.Search != "", func(q *model.Builder[models.Category]) *model.Builder[models.Category] {
+			pattern := "%" + filters.Search + "%"
+
+			return q.WhereGroup(func(q *model.Builder[models.Category]) *model.Builder[models.Category] {
+				return q.OrWhereLike("title", pattern, false).
+					OrWhereLike("slug", pattern, false)
+			})
+		})
+
+	if column == "posts_count" {
+		query = query.OrderByRaw("(select count(*) from posts where posts.category_id = categories.id) " + direction.String())
+	} else {
+		query = query.OrderByDirection(column, direction)
+	}
+
+	if column != "id" {
+		query = query.OrderBy("id")
+	}
+
+	categories, err := query.Paginate(r, r.Page(perPage))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Categories/Index", inertia.Props{
+		"categories": categories.WithQueryString(),
+		"filters": map[string]string{
+			"search":        filters.Search,
+			"sortColumn":    column,
+			"sortDirection": direction.String(),
+		},
+	})
 }
 
 func Create(r *web.Request) *web.Response {
@@ -43,10 +102,6 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-
-	// Imprime en consola / log
-	fmt.Println("posts:", form)
-	log.Printf("total posts: %d", form)
 
 	category := models.Category{Title: form.Title, Slug: form.Slug}
 	if err := model.Create(r, &category); err != nil {

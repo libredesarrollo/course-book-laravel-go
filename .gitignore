@@ -11,6 +11,7 @@
 /.vscode
 /.zed
 /app
+/curso-libro-laravel-inertia-3
 /app.exe
 /bootstrap/ssr
 /node_modules

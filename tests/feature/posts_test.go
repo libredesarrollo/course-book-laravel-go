@@ -25,9 +25,9 @@ func TestPostsCanBeCreated(t *testing.T) {
 	client.Get("/posts").
 		AssertOK().
 		AssertInertia("Posts/Index").
-		AssertProp("posts.0.title", "First post").
-		AssertProp("posts.0.posted", true).
-		AssertProp("posts.0.category.title", category.Title)
+		AssertProp("posts.data.0.title", "First post").
+		AssertProp("posts.data.0.posted", true).
+		AssertProp("posts.data.0.category.title", category.Title)
 }
 
 func TestPostsRequireATitleSlugAndCategory(t *testing.T) {
@@ -95,4 +95,56 @@ func TestPostsCanBeDeleted(t *testing.T) {
 		AssertRedirect("/posts")
 
 	client.Get(fmt.Sprintf("/posts/%d", post.ID)).AssertNotFound()
+}
+
+func TestPostsCanBeFilteredAndSorted(t *testing.T) {
+	client := tests.New(t)
+	client.Create(factories.Post, func(p *models.Post) {
+		p.Title = "Alpha post"
+		p.Slug = "alpha-post"
+	})
+	client.Create(factories.Post, func(p *models.Post) {
+		p.Title = "Beta post"
+		p.Slug = "beta-post"
+		p.Posted = true
+	})
+
+	client.Get("/posts?search=alpha").
+		AssertOK().
+		AssertInertia("Posts/Index").
+		AssertProp("posts.total", 1).
+		AssertProp("posts.data.0.title", "Alpha post")
+
+	client.Get("/posts?posted=yes").
+		AssertOK().
+		AssertProp("posts.total", 1).
+		AssertProp("posts.data.0.title", "Beta post")
+
+	client.Get("/posts?sortColumn=title&sortDirection=asc").
+		AssertOK().
+		AssertProp("posts.data.0.title", "Alpha post").
+		AssertProp("filters.sortColumn", "title").
+		AssertProp("filters.sortDirection", "asc")
+
+	client.Get("/posts?sortColumn=unknown").
+		AssertOK().
+		AssertProp("filters.sortColumn", "id")
+}
+
+func TestPostsArePaginated(t *testing.T) {
+	client := tests.New(t)
+	for range 16 {
+		client.Create(factories.Post)
+	}
+
+	client.Get("/posts").
+		AssertOK().
+		AssertProp("posts.per_page", 15).
+		AssertProp("posts.total", 16).
+		AssertProp("posts.last_page", 2)
+
+	client.Get("/posts?page=2").
+		AssertOK().
+		AssertProp("posts.current_page", 2).
+		AssertProp("posts.to", 16)
 }

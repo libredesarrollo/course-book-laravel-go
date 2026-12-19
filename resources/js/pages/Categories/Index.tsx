@@ -1,10 +1,37 @@
 import { Head, router } from '@inertiajs/react';
 
-import { Button, ButtonLink, Table, TableWrapper, Td, Th } from '../../components/ui';
-import AppLayout from '../../layouts/AppLayout';
+import { DataTable } from '../../components/shared/DataTable';
+import { Pagination } from '../../components/shared/Pagination';
+import { Button, ButtonLink, Input, Td } from '../../components/ui';
+import { useFilters } from '../../hooks/useFilters';
+import type { FilterValues } from '../../hooks/useFilters';
 import type { Category } from '../../types/category';
+import type { PaginatedData } from '../../types/pagination';
+import AppLayout from '../../layouts/AppLayout';
 
-export default function Index({ categories }: { categories: Category[] }) {
+interface CategoryFilters extends FilterValues {
+    search: string;
+}
+
+interface IndexProps {
+    categories: PaginatedData<Category>;
+    filters: CategoryFilters;
+}
+
+const columns: Record<string, string> = {
+    id: 'ID',
+    title: 'Título',
+    slug: 'Slug',
+    posts_count: 'Posts',
+};
+
+export default function Index({ categories, filters: serverFilters }: IndexProps) {
+    const { filters, applyFilters } = useFilters<CategoryFilters>('/categories', {
+        search: serverFilters.search ?? '',
+        sortColumn: serverFilters.sortColumn || 'id',
+        sortDirection: serverFilters.sortDirection || 'desc',
+    });
+
     function destroy(category: Category) {
         if (window.confirm(`¿Eliminar la categoría "${category.title}"?`)) {
             router.delete(`/categories/${category.id}`, { preserveScroll: true });
@@ -26,63 +53,78 @@ export default function Index({ categories }: { categories: Category[] }) {
                 </ButtonLink>
             </div>
 
-            {categories.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-900">
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no hay categorías registradas.</p>
-                    <ButtonLink href="/categories/create" variant="primary" className="mt-4">
-                        Crear la primera categoría
-                    </ButtonLink>
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                    <label className="form-label" htmlFor="filter-search">
+                        Buscar
+                    </label>
+                    <Input
+                        id="filter-search"
+                        type="search"
+                        value={filters.search}
+                        placeholder="Título o slug"
+                        onChange={(event) => applyFilters({ search: event.target.value }, 300)}
+                    />
                 </div>
-            ) : (
-                <TableWrapper>
-                    <Table>
-                        <thead>
-                            <tr>
-                                <Th>Título</Th>
-                                <Th>Slug</Th>
-                                <Th>Posts</Th>
-                                <Th className="text-right">Acciones</Th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {categories.map((category) => (
-                                <tr key={category.id}>
-                                    <Td className="font-medium">{category.title}</Td>
-                                    <Td className="font-mono text-xs text-gray-500 dark:text-gray-400">
-                                        {category.slug}
-                                    </Td>
-                                    <Td className="text-gray-500 dark:text-gray-400">{category.posts_count ?? 0}</Td>
-                                    <Td>
-                                        <div className="flex items-center justify-end gap-2">
-                                            <ButtonLink
-                                                href={`/categories/${category.id}`}
-                                                variant="secondary"
-                                                className="btn-sm"
-                                            >
-                                                Ver
-                                            </ButtonLink>
-                                            <ButtonLink
-                                                href={`/categories/${category.id}/edit`}
-                                                variant="primary"
-                                                className="btn-sm"
-                                            >
-                                                Editar
-                                            </ButtonLink>
-                                            <Button
-                                                variant="danger"
-                                                className="btn-sm"
-                                                onClick={() => destroy(category)}
-                                            >
-                                                Eliminar
-                                            </Button>
-                                        </div>
-                                    </Td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
-                </TableWrapper>
-            )}
+
+                <div className="flex items-end">
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            applyFilters({
+                                search: '',
+                                sortColumn: 'id',
+                                sortDirection: 'desc',
+                            })
+                        }
+                    >
+                        Limpiar filtros
+                    </Button>
+                </div>
+            </div>
+
+            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                {categories.total > 0
+                    ? `Mostrando ${categories.from} a ${categories.to} de ${categories.total} categorías`
+                    : 'No hay categorías registradas'}
+            </p>
+
+            <DataTable
+                columns={columns}
+                data={categories.data}
+                sortColumn={filters.sortColumn}
+                sortDirection={filters.sortDirection}
+                onSort={(column) => applyFilters(column)}
+                emptyMessage="No hay categorías que coincidan con la búsqueda."
+            >
+                {(category) => (
+                    <>
+                        <Td>{category.id}</Td>
+                        <Td className="font-medium">{category.title}</Td>
+                        <Td className="font-mono text-xs text-gray-500 dark:text-gray-400">{category.slug}</Td>
+                        <Td className="text-gray-500 dark:text-gray-400">{category.posts_count ?? 0}</Td>
+                        <Td>
+                            <div className="flex items-center justify-end gap-2">
+                                <ButtonLink href={`/categories/${category.id}`} variant="secondary" className="btn-sm">
+                                    Ver
+                                </ButtonLink>
+                                <ButtonLink
+                                    href={`/categories/${category.id}/edit`}
+                                    variant="primary"
+                                    className="btn-sm"
+                                >
+                                    Editar
+                                </ButtonLink>
+                                <Button variant="danger" className="btn-sm" onClick={() => destroy(category)}>
+                                    Eliminar
+                                </Button>
+                            </div>
+                        </Td>
+                    </>
+                )}
+            </DataTable>
+
+            <Pagination links={categories.links} />
         </AppLayout>
     );
 }

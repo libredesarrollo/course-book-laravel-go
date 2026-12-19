@@ -1,6 +1,12 @@
 package posts
 
 import (
+	"cmp"
+	"strconv"
+	"time"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -9,6 +15,8 @@ import (
 
 	"app/models"
 )
+
+const perPage = 15
 
 type StorePost struct {
 	CategoryID  int64   `json:"category_id"`
@@ -27,13 +35,105 @@ func (f *StorePost) Rules() validation.Rules {
 	)
 }
 
+type IndexFilters struct {
+	CategoryID    int64     `json:"category_id"`
+	Posted        string    `json:"posted"`
+	Search        string    `json:"search"`
+	From          date.Date `json:"from"`
+	To            date.Date `json:"to"`
+	SortColumn    string    `json:"sortColumn"`
+	SortDirection string    `json:"sortDirection"`
+}
+
+var postSortColumns = map[string]string{
+	"id":          "id",
+	"title":       "title",
+	"slug":        "slug",
+	"created_at":  "created_at",
+	"category_id": "category_id",
+	"posted":      "posted",
+}
+
 func Index(r *web.Request) *web.Response {
-	posts, err := model.Query[models.Post]().With("category").Latest("created_at").Get(r)
+	filters := IndexFilters{SortColumn: "id", SortDirection: "desc"}
+	if err := r.QueryInto(&filters); err != nil {
+		return web.Fail(err)
+	}
+
+	direction, err := db.ParseDirection(cmp.Or(filters.SortDirection, "desc"))
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Posts/Index", inertia.Props{"posts": posts})
+	column, allowed := postSortColumns[filters.SortColumn]
+	if !allowed {
+		column = "id"
+	}
+
+	posts, err := model.Query[models.Post]().
+		With("category").
+		When(filters.CategoryID != 0, func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+			return q.WhereEq("category_id", filters.CategoryID)
+		}).
+		When(filters.Posted == "yes" || filters.Posted == "not", func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+			return q.WhereEq("posted", filters.Posted == "yes")
+		}).
+		When(filters.Search != "", func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+			pattern := "%" + filters.Search + "%"
+
+			return q.WhereGroup(func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+				return q.OrWhereLike("title", pattern, false).
+					OrWhereLike("slug", pattern, false).
+					OrWhereLike("description", pattern, false)
+			})
+		}).
+		When(!filters.From.IsZero() && !filters.To.IsZero(), func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+			return q.WhereBetween("created_at", filters.From.In(time.UTC), filters.To.AddDays(1).In(time.UTC))
+		}).
+		OrderByDirection(column, direction).
+		When(column != "id", func(q *model.Builder[models.Post]) *model.Builder[models.Post] {
+			return q.OrderBy("id")
+		}).
+		Paginate(r, r.Page(perPage))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	categories, err := model.Query[models.Category]().OrderBy("title").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Posts/Index", inertia.Props{
+		"posts":      posts.WithQueryString(),
+		"categories": categories,
+		"filters":    filterProps(filters, column, direction),
+	})
+}
+
+func filterProps(filters IndexFilters, column string, direction db.Direction) map[string]string {
+	categoryID := ""
+	if filters.CategoryID != 0 {
+		categoryID = strconv.FormatInt(filters.CategoryID, 10)
+	}
+
+	from, to := "", ""
+	if !filters.From.IsZero() {
+		from = filters.From.String()
+	}
+	if !filters.To.IsZero() {
+		to = filters.To.String()
+	}
+
+	return map[string]string{
+		"category_id":   categoryID,
+		"posted":        filters.Posted,
+		"search":        filters.Search,
+		"from":          from,
+		"to":            to,
+		"sortColumn":    column,
+		"sortDirection": direction.String(),
+	}
 }
 
 func Create(r *web.Request) *web.Response {
