@@ -12,9 +12,10 @@ import (
 
 func TestPostsCanBeCreated(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 	category := client.Create(factories.Category)
 
-	client.Post("/posts", url.Values{
+	client.ActingAs(&admin).Post("/posts", url.Values{
 		"category_id": {fmt.Sprintf("%d", category.ID)},
 		"title":       {"First post"},
 		"slug":        {"first-post"},
@@ -22,7 +23,7 @@ func TestPostsCanBeCreated(t *testing.T) {
 		"posted":      {"on"},
 	}).AssertRedirectToRoute("posts.show", "post", 1)
 
-	client.Get("/posts").
+	client.ActingAs(&admin).Get("/posts").
 		AssertOK().
 		AssertInertia("Posts/Index").
 		AssertProp("posts.data.0.title", "First post").
@@ -32,16 +33,18 @@ func TestPostsCanBeCreated(t *testing.T) {
 
 func TestPostsRequireATitleSlugAndCategory(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 
-	client.From("/posts/create").
+	client.ActingAs(&admin).From("/posts/create").
 		Post("/posts", url.Values{"title": {""}, "slug": {""}}).
 		AssertRedirectBackWithErrors("title", "slug", "category_id")
 }
 
 func TestPostCategoriesMustExist(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 
-	client.From("/posts/create").
+	client.ActingAs(&admin).From("/posts/create").
 		Post("/posts", url.Values{
 			"category_id": {"999999"},
 			"title":       {"First post"},
@@ -52,11 +55,12 @@ func TestPostCategoriesMustExist(t *testing.T) {
 
 func TestPostSlugsMustBeUnique(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 	post := client.Create(factories.Post, func(p *models.Post) {
 		p.Slug = "duplicate"
 	})
 
-	client.From("/posts/create").
+	client.ActingAs(&admin).From("/posts/create").
 		Post("/posts", url.Values{
 			"category_id": {fmt.Sprintf("%d", post.CategoryID)},
 			"title":       {"Another"},
@@ -67,10 +71,11 @@ func TestPostSlugsMustBeUnique(t *testing.T) {
 
 func TestPostsCanBeUpdated(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 	post := client.Create(factories.Post)
 	category := client.Create(factories.Category)
 
-	client.Put(fmt.Sprintf("/posts/%d", post.ID), url.Values{
+	client.ActingAs(&admin).Put(fmt.Sprintf("/posts/%d", post.ID), url.Values{
 		"category_id": {fmt.Sprintf("%d", category.ID)},
 		"title":       {"Updated post"},
 		"slug":        {post.Slug},
@@ -78,7 +83,7 @@ func TestPostsCanBeUpdated(t *testing.T) {
 		"posted":      {"on"},
 	}).AssertRedirect(fmt.Sprintf("/posts/%d", post.ID))
 
-	client.Get(fmt.Sprintf("/posts/%d", post.ID)).
+	client.ActingAs(&admin).Get(fmt.Sprintf("/posts/%d", post.ID)).
 		AssertOK().
 		AssertInertia("Posts/Show").
 		AssertProp("post.title", "Updated post").
@@ -89,16 +94,18 @@ func TestPostsCanBeUpdated(t *testing.T) {
 
 func TestPostsCanBeDeleted(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 	post := client.Create(factories.Post)
 
-	client.Delete(fmt.Sprintf("/posts/%d", post.ID)).
+	client.ActingAs(&admin).Delete(fmt.Sprintf("/posts/%d", post.ID)).
 		AssertRedirect("/posts")
 
-	client.Get(fmt.Sprintf("/posts/%d", post.ID)).AssertNotFound()
+	client.ActingAs(&admin).Get(fmt.Sprintf("/posts/%d", post.ID)).AssertNotFound()
 }
 
 func TestPostsCanBeFilteredAndSorted(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 	client.Create(factories.Post, func(p *models.Post) {
 		p.Title = "Alpha post"
 		p.Slug = "alpha-post"
@@ -109,42 +116,52 @@ func TestPostsCanBeFilteredAndSorted(t *testing.T) {
 		p.Posted = true
 	})
 
-	client.Get("/posts?search=alpha").
+	client.ActingAs(&admin).Get("/posts?search=alpha").
 		AssertOK().
 		AssertInertia("Posts/Index").
 		AssertProp("posts.total", 1).
 		AssertProp("posts.data.0.title", "Alpha post")
 
-	client.Get("/posts?posted=yes").
+	client.ActingAs(&admin).Get("/posts?posted=yes").
 		AssertOK().
 		AssertProp("posts.total", 1).
 		AssertProp("posts.data.0.title", "Beta post")
 
-	client.Get("/posts?sortColumn=title&sortDirection=asc").
+	client.ActingAs(&admin).Get("/posts?sortColumn=title&sortDirection=asc").
 		AssertOK().
 		AssertProp("posts.data.0.title", "Alpha post").
 		AssertProp("filters.sortColumn", "title").
 		AssertProp("filters.sortDirection", "asc")
 
-	client.Get("/posts?sortColumn=unknown").
+	client.ActingAs(&admin).Get("/posts?sortColumn=unknown").
 		AssertOK().
 		AssertProp("filters.sortColumn", "id")
 }
 
 func TestPostsArePaginated(t *testing.T) {
 	client := tests.New(t)
+	admin := client.Create(factories.User, factories.AsAdmin)
 	for range 16 {
 		client.Create(factories.Post)
 	}
 
-	client.Get("/posts").
+	client.ActingAs(&admin).Get("/posts").
 		AssertOK().
 		AssertProp("posts.per_page", 15).
 		AssertProp("posts.total", 16).
 		AssertProp("posts.last_page", 2)
 
-	client.Get("/posts?page=2").
+	client.ActingAs(&admin).Get("/posts?page=2").
 		AssertOK().
 		AssertProp("posts.current_page", 2).
 		AssertProp("posts.to", 16)
+}
+
+func TestPostsCrudRequiresAdmin(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/posts").AssertRedirectToRoute("login")
+
+	user := client.Create(factories.User)
+	client.ActingAs(&user).Get("/posts").AssertForbidden()
 }

@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/guards"
 	"app/handlers/categories"
 	"app/handlers/dashboard"
 	"app/handlers/posts"
@@ -32,24 +33,26 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 	})
 
-	route.Resource("categories", routing.Resource{
-		Index:   categories.Index,
-		Create:  categories.Create,
-		Store:   categories.Store,
-		Show:    categories.Show,
-		Edit:    categories.Edit,
-		Update:  categories.Update,
-		Destroy: categories.Destroy,
-	})
+	route.Middleware(auth.Authenticate{}, guards.RequireAdmin{}).Group(func(route *routing.Router) {
+		route.Resource("categories", routing.Resource{
+			Index:   categories.Index,
+			Create:  categories.Create,
+			Store:   categories.Store,
+			Show:    categories.Show,
+			Edit:    categories.Edit,
+			Update:  categories.Update,
+			Destroy: categories.Destroy,
+		})
 
-	route.Resource("posts", routing.Resource{
-		Index:   posts.Index,
-		Create:  posts.Create,
-		Store:   posts.Store,
-		Show:    posts.Show,
-		Edit:    posts.Edit,
-		Update:  posts.Update,
-		Destroy: posts.Destroy,
+		route.Resource("posts", routing.Resource{
+			Index:   posts.Index,
+			Create:  posts.Create,
+			Store:   posts.Store,
+			Show:    posts.Show,
+			Edit:    posts.Edit,
+			Update:  posts.Update,
+			Destroy: posts.Destroy,
+		})
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
