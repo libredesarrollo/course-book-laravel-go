@@ -10,6 +10,10 @@ import (
 
 	"app/guards"
 	"app/handlers/categories"
+	contactcompany "app/handlers/contact/company"
+	contactdetail "app/handlers/contact/detail"
+	contactgeneral "app/handlers/contact/general"
+	contactperson "app/handlers/contact/person"
 	"app/handlers/dashboard"
 	"app/handlers/posts"
 	"app/handlers/registrations"
@@ -53,6 +57,22 @@ func Web(route *routing.Router, cfg *config.Config) {
 			Update:  posts.Update,
 			Destroy: posts.Destroy,
 		})
+	})
+
+	route.Prefix("/contact").Group(func(route *routing.Router) {
+		route.Get("/general/create", contactgeneral.Create).Name("contact-general.create")
+		route.Post("/general", contactgeneral.Store).Name("contact-general.store")
+		route.Get("/general/{general}/edit", contactgeneral.Edit).Name("contact-general.edit")
+		route.Put("/general/{general}", contactgeneral.Update).Name("contact-general.update")
+
+		route.Post("/person", contactperson.Store).Name("contact-person.store")
+		route.Put("/person/{person}", contactperson.Update).Name("contact-person.update")
+
+		route.Post("/company", contactcompany.Store).Name("contact-company.store")
+		route.Put("/company/{company}", contactcompany.Update).Name("contact-company.update")
+
+		route.Post("/detail", contactdetail.Store).Name("contact-detail.store")
+		route.Put("/detail/{detail}", contactdetail.Update).Name("contact-detail.update")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
