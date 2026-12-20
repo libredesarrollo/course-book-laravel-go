@@ -19,6 +19,7 @@ import (
 	"app/handlers/posts"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
+	"app/handlers/todos"
 	"app/handlers/welcome"
 )
 
@@ -58,6 +59,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 			Update:  posts.Update,
 			Destroy: posts.Destroy,
 		})
+	})
+
+	route.Middleware(auth.Authenticate{}).Prefix("/todo").Group(func(route *routing.Router) {
+		route.Get("/", todos.Index).Name("todo.index")
+		route.Post("/store", todos.Store).Name("todo.store")
+		route.Put("/update/{todo}", todos.Update).Name("todo.update")
+		route.Delete("/destroy/{todo?}", todos.Destroy).Name("todo.destroy")
+		route.Post("/status/{todo}", todos.Status).Name("todo.status")
+		route.Post("/order", todos.Order).Name("todo.order")
 	})
 
 	route.Prefix("/contact").Group(func(route *routing.Router) {
