@@ -51,13 +51,19 @@ export default function Step({ step, contactGeneral }: Props) {
             {showStepper && (
                 <div className="mb-8 flex justify-center">
                     <div className="flex flex-col gap-2 sm:flex-row">
-                        <div className={`rounded-md border px-4 py-2 text-sm font-medium ${stepLabel(currentStep === 1)}`}>
+                        <div
+                            className={`rounded-md border px-4 py-2 text-sm font-medium ${stepLabel(currentStep === 1)}`}
+                        >
                             Paso 1
                         </div>
-                        <div className={`rounded-md border px-4 py-2 text-sm font-medium ${stepLabel(Math.floor(currentStep) === 2)}`}>
+                        <div
+                            className={`rounded-md border px-4 py-2 text-sm font-medium ${stepLabel(Math.floor(currentStep) === 2)}`}
+                        >
                             Paso 2
                         </div>
-                        <div className={`rounded-md border px-4 py-2 text-sm font-medium ${stepLabel(currentStep === 3)}`}>
+                        <div
+                            className={`rounded-md border px-4 py-2 text-sm font-medium ${stepLabel(currentStep === 3)}`}
+                        >
                             Paso 3
                         </div>
                     </div>

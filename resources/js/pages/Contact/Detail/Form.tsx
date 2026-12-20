@@ -30,8 +30,16 @@ export default function DetailForm({ contactGeneralId, contactDetail, onBack }: 
 
                         <div>
                             <Label htmlFor="extra">Extra</Label>
-                            <Textarea id="extra" name="extra" rows={5} defaultValue={contactDetail?.extra ?? ''} required />
-                            {errors.extra && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.extra}</p>}
+                            <Textarea
+                                id="extra"
+                                name="extra"
+                                rows={5}
+                                defaultValue={contactDetail?.extra ?? ''}
+                                required
+                            />
+                            {errors.extra && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.extra}</p>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-3">

@@ -13,4 +13,5 @@ var All = []db.Migration{
 	{Name: "2026_12_19_130001_create_contact_companies_table", Run: createContactCompaniesTable},
 	{Name: "2026_12_19_130002_create_contact_people_table", Run: createContactPeopleTable},
 	{Name: "2026_12_19_130003_create_contact_details_table", Run: createContactDetailsTable},
+	{Name: "2026_12_20_090000_add_blog_fields_to_posts_table", Run: addBlogFieldsToPostsTable},
 }

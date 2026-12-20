@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/guards"
+	"app/handlers/blog"
 	"app/handlers/categories"
 	contactcompany "app/handlers/contact/company"
 	contactdetail "app/handlers/contact/detail"
@@ -73,6 +74,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Post("/detail", contactdetail.Store).Name("contact-detail.store")
 		route.Put("/detail/{detail}", contactdetail.Update).Name("contact-detail.update")
+	})
+
+	route.Prefix("/blog").Group(func(route *routing.Router) {
+		route.Get("/", blog.Index).Name("web.index")
+		route.Get("/infinite-scroll/posts", blog.IndexInfiniteScroll).Name("blog.posts.index")
+		route.Get("/{post:slug}", blog.Show).Name("web.show")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

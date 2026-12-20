@@ -24,7 +24,9 @@ export default function PersonForm({ contactGeneralId, contactPerson, onBack }: 
 
     return (
         <ContactLayout>
-            <h2 className="mb-6 text-xl font-semibold tracking-tight text-gray-900 dark:text-white">Datos de persona</h2>
+            <h2 className="mb-6 text-xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                Datos de persona
+            </h2>
 
             <Form action={action} method={method} className="space-y-5">
                 {({ errors, processing }) => (
@@ -33,32 +35,64 @@ export default function PersonForm({ contactGeneralId, contactPerson, onBack }: 
 
                         <div>
                             <Label htmlFor="name">Nombre</Label>
-                            <Input id="name" name="name" type="text" defaultValue={contactPerson?.name ?? ''} required autoFocus />
-                            {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>}
+                            <Input
+                                id="name"
+                                name="name"
+                                type="text"
+                                defaultValue={contactPerson?.name ?? ''}
+                                required
+                                autoFocus
+                            />
+                            {errors.name && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
+                            )}
                         </div>
 
                         <div>
                             <Label htmlFor="surname">Apellido</Label>
-                            <Input id="surname" name="surname" type="text" defaultValue={contactPerson?.surname ?? ''} required />
-                            {errors.surname && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.surname}</p>}
+                            <Input
+                                id="surname"
+                                name="surname"
+                                type="text"
+                                defaultValue={contactPerson?.surname ?? ''}
+                                required
+                            />
+                            {errors.surname && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.surname}</p>
+                            )}
                         </div>
 
                         <div>
                             <Label htmlFor="other">Otro</Label>
-                            <Textarea id="other" name="other" rows={4} defaultValue={contactPerson?.other ?? ''} required />
-                            {errors.other && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.other}</p>}
+                            <Textarea
+                                id="other"
+                                name="other"
+                                rows={4}
+                                defaultValue={contactPerson?.other ?? ''}
+                                required
+                            />
+                            {errors.other && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.other}</p>
+                            )}
                         </div>
 
                         <div>
                             <Label htmlFor="choices">Interés</Label>
-                            <Select id="choices" name="choices" defaultValue={contactPerson?.choices ?? 'advert'} required>
+                            <Select
+                                id="choices"
+                                name="choices"
+                                defaultValue={contactPerson?.choices ?? 'advert'}
+                                required
+                            >
                                 <option value="advert">Anuncio</option>
                                 <option value="post">Post</option>
                                 <option value="course">Curso</option>
                                 <option value="movie">Película</option>
                                 <option value="other">Otro</option>
                             </Select>
-                            {errors.choices && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.choices}</p>}
+                            {errors.choices && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.choices}</p>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-3">

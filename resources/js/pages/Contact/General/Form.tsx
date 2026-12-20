@@ -37,7 +37,9 @@ export default function GeneralForm({ contactGeneral }: Props) {
                                 required
                                 autoFocus
                             />
-                            {errors.subject && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.subject}</p>}
+                            {errors.subject && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.subject}</p>
+                            )}
                         </div>
 
                         <div>
@@ -49,7 +51,9 @@ export default function GeneralForm({ contactGeneral }: Props) {
                                 defaultValue={contactGeneral?.message ?? ''}
                                 required
                             />
-                            {errors.message && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.message}</p>}
+                            {errors.message && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.message}</p>
+                            )}
                         </div>
 
                         <div>
@@ -58,7 +62,9 @@ export default function GeneralForm({ contactGeneral }: Props) {
                                 <option value="company">Empresa</option>
                                 <option value="person">Persona</option>
                             </Select>
-                            {errors.type && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.type}</p>}
+                            {errors.type && (
+                                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.type}</p>
+                            )}
                         </div>
 
                         <Button type="submit" variant="success" disabled={processing}>
