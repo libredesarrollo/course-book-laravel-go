@@ -25,6 +25,7 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Configure: configure,
 		Routes: laravel.Routes{
 			Web:      routes.Web,
 			API:      routes.API,
@@ -52,6 +53,14 @@ func Options() laravel.Options {
 		Jobs:      jobs.All,
 
 		Services: laravel.BuildServices(services.New),
+	}
+}
+
+func configure(cfg *config.Config, _ *config.Env) {
+	cfg.Filesystems.Disks["post-images"] = config.LocalDisk{
+		Root:   "public/image/post",
+		Mount:  "/image/post",
+		Public: true,
 	}
 }
 

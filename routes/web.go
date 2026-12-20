@@ -17,6 +17,7 @@ import (
 	contactperson "app/handlers/contact/person"
 	"app/handlers/dashboard"
 	"app/handlers/posts"
+	"app/handlers/postuploads"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/todos"
@@ -59,6 +60,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			Update:  posts.Update,
 			Destroy: posts.Destroy,
 		})
+
+		route.Post("/posts/{post}/image", postuploads.Store).Name("posts.image.store")
+		route.Delete("/posts/{post}/image", postuploads.Destroy).Name("posts.image.destroy")
 	})
 
 	route.Middleware(auth.Authenticate{}).Prefix("/todo").Group(func(route *routing.Router) {

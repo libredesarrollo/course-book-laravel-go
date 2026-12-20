@@ -13,17 +13,19 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
 const perPage = 15
 
 type StorePost struct {
-	CategoryID  int64   `json:"category_id"`
-	Title       string  `json:"title"`
-	Slug        string  `json:"slug"`
-	Description *string `json:"description"`
-	Posted      bool    `json:"posted"`
+	CategoryID  int64       `json:"category_id"`
+	Title       string      `json:"title"`
+	Slug        string      `json:"slug"`
+	Description *string     `json:"description"`
+	Posted      bool        `json:"posted"`
+	Image       *web.Upload `json:"image"`
 }
 
 func (f *StorePost) Rules() validation.Rules {
@@ -32,6 +34,7 @@ func (f *StorePost) Rules() validation.Rules {
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
 		rule.Field(&f.Slug, rule.Required, rule.Max(255), model.Unique[models.Post]()),
 		rule.Field(&f.Description, rule.Max(5000)),
+		rule.Field(&f.Image, rule.Mimes("jpg", "jpeg", "png", "gif"), rule.Max(10240)),
 	)
 }
 
@@ -162,6 +165,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := actions.StorePostImage(r, &post, form.Image); err != nil {
+		return web.Fail(err)
+	}
+
 	inertia.Flash(r, "toast", "Post creado.")
 
 	return web.RedirectRoute("posts.show", "post", &post)
@@ -197,17 +204,19 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	var form struct {
-		CategoryID  int64   `json:"category_id"`
-		Title       string  `json:"title"`
-		Slug        string  `json:"slug"`
-		Description *string `json:"description"`
-		Posted      bool    `json:"posted"`
+		CategoryID  int64       `json:"category_id"`
+		Title       string      `json:"title"`
+		Slug        string      `json:"slug"`
+		Description *string     `json:"description"`
+		Posted      bool        `json:"posted"`
+		Image       *web.Upload `json:"image"`
 	}
 	err = r.ValidateInto(&form,
 		rule.Field(&form.CategoryID, rule.Required, model.Exists[models.Category]()),
 		rule.Field(&form.Title, rule.Required, rule.Max(255)),
 		rule.Field(&form.Slug, rule.Required, rule.Max(255), model.Unique[models.Post]().Ignore(post)),
 		rule.Field(&form.Description, rule.Max(5000)),
+		rule.Field(&form.Image, rule.Mimes("jpg", "jpeg", "png", "gif"), rule.Max(10240)),
 	)
 	if err != nil {
 		return web.Fail(err)
@@ -219,6 +228,10 @@ func Update(r *web.Request) *web.Response {
 	post.Description = form.Description
 	post.Posted = form.Posted
 	if err := model.Save(r, &post); err != nil {
+		return web.Fail(err)
+	}
+
+	if err := actions.StorePostImage(r, &post, form.Image); err != nil {
 		return web.Fail(err)
 	}
 

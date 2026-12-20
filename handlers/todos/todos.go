@@ -172,8 +172,7 @@ func Order(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	return web.RedirectRoute("todo.index")
-	// return web.NoContent()
+	return web.NoContent()
 }
 
 func ownedTodo(r *web.Request, user *models.User) (models.Todo, error) {
