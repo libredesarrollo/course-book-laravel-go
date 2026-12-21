@@ -97,6 +97,7 @@ export default function Index({ categories, filters: serverFilters }: IndexProps
                 onSort={(column) => applyFilters(column)}
                 emptyMessage="No hay categorías que coincidan con la búsqueda."
             >
+                {/* Render Props (o Children as a Function / hijos como función) en React. */}
                 {(category) => (
                     <>
                         <Td>{category.id}</Td>
