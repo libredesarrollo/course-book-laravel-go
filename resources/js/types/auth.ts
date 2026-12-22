@@ -1,3 +1,5 @@
+import type { Cart } from './cart';
+
 export interface User {
     id: number;
     name: string;
@@ -14,4 +16,5 @@ export interface SharedProps {
     auth: {
         user: User | null;
     };
+    cart: Cart;
 }

@@ -65,9 +65,15 @@ func configure(cfg *config.Config, _ *config.Env) {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	cart, ok := r.Session().Value[models.Cart]("cart")
+	if !ok {
+		cart = models.Cart{}
+	}
+
 	return inertia.Props{
 		"name":      config.From(r).App.Name,
 		"status":    r.Session().Get("status"),
 		"auth.user": models.CurrentUser(r),
+		"cart":      cart,
 	}, nil
 }

@@ -20,6 +20,7 @@ import (
 	"app/handlers/postuploads"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
+	"app/handlers/shop"
 	"app/handlers/todos"
 	"app/handlers/welcome"
 )
@@ -88,6 +89,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Post("/detail", contactdetail.Store).Name("contact-detail.store")
 		route.Put("/detail/{detail}", contactdetail.Update).Name("contact-detail.update")
+	})
+
+	route.Prefix("/shop").Group(func(route *routing.Router) {
+		route.Get("/", shop.Index).Name("shop.index")
+		route.Post("/add/{post}/{count}", shop.Add).Name("shop.add")
 	})
 
 	route.Prefix("/blog").Group(func(route *routing.Router) {

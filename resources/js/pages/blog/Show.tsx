@@ -1,9 +1,14 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 
+import Cart from '../../fragment/Cart';
+import CartItem from '../../fragment/CartItem';
 import WebLayout from '../../layouts/WebLayout';
+import type { SharedProps } from '../../types/auth';
 import type { Post } from '../../types/post';
 
 export default function BlogShow({ post }: { post: Post }) {
+    const { props } = usePage<SharedProps>();
+
     return (
         <WebLayout>
             <Head title={post.title} />
@@ -39,6 +44,22 @@ export default function BlogShow({ post }: { post: Post }) {
                 )}
 
                 {!post.text && post.description && <p className="my-5 whitespace-pre-line">{post.description}</p>}
+
+                {post.type === 'advert' && (
+                    <>
+                        <div className="mb-5 ml-auto block max-w-96 rounded-xl border border-gray-200 bg-white p-5 shadow-lg dark:border-gray-800 dark:bg-gray-900">
+                            <h3 className="mb-3 text-xl font-semibold">Mis productos</h3>
+                            <Cart myItemId={post.id} />
+                        </div>
+
+                        {!props.cart[String(post.id)] && (
+                            <div className="mb-5 block max-w-96 rounded-xl border border-gray-200 border-l-4 border-l-violet-600 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                                <h3 className="mb-3 text-xl font-semibold">Añadir este artículo</h3>
+                                <CartItem post={post} />
+                            </div>
+                        )}
+                    </>
+                )}
 
                 <hr className="border-gray-200 dark:border-gray-700" />
 

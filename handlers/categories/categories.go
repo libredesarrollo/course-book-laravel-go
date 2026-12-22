@@ -43,7 +43,7 @@ var categorySortColumns = map[string]string{
 
 func Index(r *web.Request) *web.Response {
 
-	// casteos del request/ es el equivalente manual a los Form Requests de Laravel PHP
+	// casteos del request es el equivalente manual a los Form Requests de Laravel PHP
 	filters := IndexFilters{SortColumn: "id", SortDirection: "desc"}
 	if err := r.QueryInto(&filters); err != nil {
 		return web.Fail(err)
@@ -81,6 +81,7 @@ func Index(r *web.Request) *web.Response {
 		query = query.OrderBy("id")
 	}
 
+	// peticion
 	categories, err := query.Paginate(r, r.Page(perPage))
 	if err != nil {
 		return web.Fail(err)
