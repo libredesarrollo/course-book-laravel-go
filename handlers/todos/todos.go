@@ -1,9 +1,6 @@
 package todos
 
 import (
-	"math/rand/v2"
-	"time"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -13,7 +10,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
-	"app/services"
 )
 
 type TodoInput struct {
@@ -139,14 +135,14 @@ func Status(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	time.Sleep(2 * time.Second)
+	//time.Sleep(2 * time.Second)
 
-	if rate := services.From(r).TodoStatusErrorRate; rate > 0 && rand.IntN(100) < rate {
-		var invalid validation.Errors
-		invalid.Add("status", "Random error occurred - optimistic update will rollback")
+	// if rate := services.From(r).TodoStatusErrorRate; rate > 0 && rand.IntN(100) < rate {
+	// 	var invalid validation.Errors
+	// 	invalid.Add("status", "Random error occurred - optimistic update will rollback")
 
-		return web.InvalidErrors(invalid)
-	}
+	// 	return web.InvalidErrors(invalid)
+	// }
 
 	todo.Status = form.Status == "1"
 	if err := model.Save(r, &todo); err != nil {
@@ -172,7 +168,8 @@ func Order(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	return web.NoContent()
+	// return web.NoContent()
+	return web.RedirectRoute("todo.index")
 }
 
 func ownedTodo(r *web.Request, user *models.User) (models.Todo, error) {

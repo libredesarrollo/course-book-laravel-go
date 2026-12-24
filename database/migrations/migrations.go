@@ -16,4 +16,5 @@ var All = []db.Migration{
 	{Name: "2026_12_20_090000_add_blog_fields_to_posts_table", Run: addBlogFieldsToPostsTable},
 	{Name: "2026_12_20_100000_create_todos_table", Run: createTodosTable},
 	{Name: "2026_12_22_120000_create_shopping_carts_table", Run: createShoppingCartsTable},
+	{Name: "2026_12_24_000000_create_personal_access_tokens_table", Run: createPersonalAccessTokensTable},
 }
